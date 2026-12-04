@@ -34,7 +34,7 @@ const nextConfig = {
     // rendered (a per-request nonce would force dynamic rendering for every route).
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com",
+      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"} https://challenges.cloudflare.com https://www.googletagmanager.com`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://images.unsplash.com https://images.contentstack.io https://www.google-analytics.com https://www.googletagmanager.com",
       "font-src 'self' data:",

@@ -94,7 +94,7 @@ export default function Bell({ latest }: { latest: LatestPost[] }) {
           id="whatsnew-panel"
           role="region"
           aria-label="What's new"
-          className="absolute right-0 top-12 z-[var(--z-popover)] w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-2 shadow-2xl"
+          className="absolute right-0 top-12 z-[var(--z-popover)] w-[min(22rem,calc(100vw-2rem))] max-h-[calc(100svh-6rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-2xl"
         >
           <p className="micro px-3 py-2">What&apos;s new</p>
           <ul>

@@ -1,11 +1,10 @@
 import { gsap } from "gsap";
-import { Flip } from "gsap/Flip";
 import { armReturn, writeCtx } from "./cabinet-ctx";
 import { sheetHTML } from "./cabinet-preview";
 import type { CabinetPost } from "./taxonomy";
 
 /**
- * Filing cabinet motion (lazy chunk: GSAP core + Flip, loaded on idle on /blog and on a post page, never in the first paint).
+ * Filing cabinet motion (lazy chunk: GSAP core, loaded on idle on /blog and on a post page, never in the first paint).
  * All timelines are created on interaction, only animate transform and opacity (plus one clip-path on a childless strip while the
  * folder leaves its drawer), set will-change only while they run, and share GSAP's single rAF ticker. The CSS in app/globals.css holds
  * the same end poses, so reduced motion, a missing chunk or a killed tween all land on a correct static state.
@@ -16,14 +15,11 @@ import type { CabinetPost } from "./taxonomy";
  *   0.45  the cabinet is cloned into a back layer (so it can stay dimmed behind the article) and the route changes
  *   0.50  cover swings open on its spine in 3D (0.45); the sheet, a miniature of the real article (lib/cabinet-preview.ts), shows
  *         as the cover passes 90 degrees, then slides up and tilts out with a halftone burst (0.4)
- *   ~1.1  Flip.fit flies the sheet to the article paper (0.85 expo.out) with a settling tilt, a growing shadow and a paper curl.
- *         The preview is the article's own markup at the article's own width, so it lands on the real header pixel for pixel.
- *         Once the article is mounted and its hero has decoded, the real paper appears under the sheet and the sheet fades out
- *         over 0.25 s; the chrome (0.55 expo.out, stagger 0.08) and the blocks the preview did not show (0.7 expo.out) rise in.
+ *   ~1.1  The exact reverse of the close: once the article is mounted and its hero has decoded, the folder sinks and fades
+ *         (0.5 expo.in), the real paper rises from below the screen into place (0.7 power2.out) and its chrome and blocks fade in.
  * All open-sequence times above are scaled by OPEN_SPEED (about 1.7x slower, ~2.2 s click to settled).
  * Close (X link or Escape): chrome fades (0.2), paper drops (0.55 power2.in), route back, folder returns (0.62 expo.out), drawer shuts.
  */
-gsap.registerPlugin(Flip);
 
 /** Open sequence runs at 1/1.7 speed (same easings and stagger proportions). The close sequence is untouched. */
 const OPEN_SPEED = 1 / 1.7;
@@ -311,7 +307,7 @@ export async function openFolder(o: {
     .to(rig.backLab, { opacity: 0, duration: 0.25, ease: "power1.out" }, 0.1)
     .to(rig.cover, { opacity: 1, duration: 0.1 }, 0.2)
     .to(idx, { opacity: 0.35, duration: 0.5, ease: "power2.out" }, 0.1)
-    .call(navigate, undefined, 0.45)
+    .call(navigate, undefined, 0.08)
     .to(rig.rig, { x: `+=${shift}`, duration: 0.5, ease: "power2.inOut" }, 0.5)
     .to(rig.cover, { rotateY: -158, duration: 0.45, ease: "power2.inOut" }, 0.5)
     .to(rig.sheet, { opacity: 1, duration: 0.1, ease: "none" }, 0.66)
@@ -320,47 +316,46 @@ export async function openFolder(o: {
 
   await tl;
   if (!alive()) return;
+  // If the article is still loading, keep the sheet gently floating so the sequence never looks frozen.
+  const early = await Promise.race([arrival, Promise.resolve("pending" as const)]);
+  let drift: gsap.core.Tween | null = null;
+  if (early === "pending" && alive()) {
+    drift = gsap.to(rig.sheet, { y: `-=${6}`, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  }
   const paper = await arrival;
+  drift?.kill();
   if (!alive()) return;
   if (!paper) return bail(f, o.href);
 
   // The real article has mounted. Wait (briefly) for its hero picture so the hand-over shows no empty frame.
   const hero = paper.querySelector<HTMLImageElement>(".post-hero img");
   if (hero && !(hero.complete && hero.naturalWidth)) {
-    await Promise.race([hero.decode().catch(() => undefined), new Promise((res) => setTimeout(res, 1400))]);
+    await Promise.race([hero.decode().catch(() => undefined), new Promise((res) => setTimeout(res, 600))]);
     if (!alive()) return;
   }
 
-  // Flight: the sheet flies to the article paper. Its layout is the article's, so at scale 1 it covers the real header exactly.
+  // Mirror of the close: the folder (sheet half out) sinks away and fades, then the real paper rises from below the screen into place
+  // (the close drops it with power2.in; this is the same move reversed), and its chrome and blocks fade in.
   const pr = paper.getBoundingClientRect();
-  const probe = mk("fx-probe");
-  probe.style.cssText = `left:${pr.left}px;top:${pr.top}px;width:${pr.width}px;height:${rig.Hd * (pr.width / (parseFloat(rig.sheet.style.width) || pr.width))}px`;
-  rig.layer.appendChild(probe);
+  const drop = innerHeight + 60 - pr.top;
   const chrome = [...paper.querySelectorAll<HTMLElement>("[data-rise]:not([data-pv])")];
   const blocks = [...paper.querySelectorAll<HTMLElement>("#post-content > :not(:first-child)")].slice(0, 14);
-  const FIT = 0.85;
+  gsap.set(paper, { opacity: 1, y: drop, willChange: "transform" });
+  gsap.set(chrome, { opacity: 0, y: 16 });
+  gsap.set(blocks, { opacity: 0, y: 14 });
   const out = gsap.timeline();
   f.tl = out;
-  out.timeScale(OPEN_SPEED);
+  out.timeScale(1 / 1.2);
   out
-    .to([rig.clip, rig.cover], { opacity: 0, duration: 0.4, ease: "power2.out" }, 0)
-    .add(Flip.fit(rig.sheet, probe, { scale: true, duration: FIT, ease: "expo.out" }) as gsap.core.Tween, 0)
-    // Settle: a slight tilt flattens, the shadow grows, the paper grain drops out (the real paper has none), the lower edge curls flat.
-    .fromTo(rig.sheet, { rotateZ: -2.4, skewX: 1.6 }, { rotateZ: 0, skewX: 0, duration: FIT, ease: "expo.out" }, 0)
-    .to(rig.sheet, { z: 0, duration: FIT, ease: "none" }, 0)
-    .fromTo(rig.layer.querySelector(".fxf-sh"), { opacity: 0.3 }, { opacity: 1, duration: FIT * 0.7, ease: "power2.out" }, 0)
-    .to(rig.pv.querySelector(".pv-tex"), { opacity: 0, duration: FIT, ease: "power1.inOut" }, 0)
-    .fromTo(rig.pv.querySelector(".fxf-curl"), { transformPerspective: 500, rotateX: 40, opacity: 1 }, { rotateX: 0, opacity: 0, duration: FIT * 0.8, ease: "power2.out" }, 0)
-    // Hand over: the real paper appears under the sheet, which fades out over 250 ms.
-    .set(paper, { opacity: 1 }, FIT)
-    .to(rig.sheet, { opacity: 0, duration: 0.25, ease: "none" }, FIT)
-    .fromTo(chrome, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "expo.out", stagger: 0.08 }, FIT + 0.06)
-    .fromTo(blocks, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "expo.out", stagger: 0.06 }, FIT + 0.14);
+    .to(rig.rig, { y: st.y + innerHeight * 0.28, opacity: 0, duration: 0.5, ease: "expo.in" }, 0)
+    .to(paper, { y: 0, duration: 0.7, ease: drop > 2400 ? "power4.out" : "power2.out" }, 0.3)
+    .to(chrome, { y: 0, opacity: 1, duration: 0.3, ease: "expo.out", stagger: 0.03 }, 0.7)
+    .to(blocks, { y: 0, opacity: 1, duration: 0.5, ease: "expo.out", stagger: 0.025 }, 0.8);
   await out;
   if (!alive()) return;
   // Everything is in place: lift the CSS hold (paper, chrome and the blocks below the fold appear) and drop the inline end states.
   de().setAttribute("data-cab", "done");
-  gsap.set([paper, ...chrome, ...blocks], { clearProps: "transform,opacity" });
+  gsap.set([paper, ...chrome, ...blocks], { clearProps: "transform,opacity,willChange" });
   clearTimeout(f.watchdog);
   f.rig = null;
   rig.layer.remove();

@@ -46,7 +46,7 @@ export default async function Header() {
           <PaletteTrigger bare className="hdr-panel flex h-10 items-center justify-center px-3 text-mute transition-colors hover:text-fg" />
         </div>
         <div className="pointer-events-auto flex items-center gap-1">
-          <Bell latest={posts.slice(0, 3)} />
+          <Bell latest={posts.slice(0, 5)} />
           <ThemeToggle className="hidden md:flex" />
           <MobileMenu />
         </div>

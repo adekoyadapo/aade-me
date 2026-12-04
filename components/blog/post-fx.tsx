@@ -54,7 +54,8 @@ export default function PostFx() {
       dead = true;
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("keydown", onKey);
-      mod?.then((m) => m.leave());
+      // React dev (StrictMode) runs this cleanup and then mounts again on the same page: only leave once the paper is really gone.
+      mod?.then((m) => setTimeout(() => !document.querySelector(".post-paper") && m.leave(), 0));
     };
   }, [router]);
 

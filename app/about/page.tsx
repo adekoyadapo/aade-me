@@ -11,6 +11,7 @@ import { resume } from "@/lib/resume";
 import { socialLinks } from "@/lib/links";
 import { getGithubActivity } from "@/lib/github-activity";
 import GithubActivity from "@/components/github-activity";
+import RoleDetails from "@/components/role-details";
 
 export const revalidate = 21600;
 
@@ -153,14 +154,13 @@ export default async function AboutPage() {
                       <td className="py-4 pr-4">
                         <span>{e.title.trim()}</span>
                         {e.bullets.length ? (
-                        <details className="mt-1 text-sm text-mute">
-                          <summary className="cursor-pointer select-none hover:text-fg">Details</summary>
+                        <RoleDetails>
                           <ul className="mt-2 max-w-[70ch] list-disc space-y-1 pl-4">
                             {e.bullets.map((b) => (
                               <li key={b.slice(0, 32)}>{b}</li>
                             ))}
                           </ul>
-                        </details>
+                        </RoleDetails>
                         ) : null}
                       </td>
                       <td className="micro whitespace-nowrap py-4 !text-fg">{e.date}</td>

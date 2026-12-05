@@ -29,6 +29,7 @@ export default function Preloader() {
   const [done, setDone] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const col = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -129,6 +130,7 @@ export default function Preloader() {
     const skipNow = () => {
       if (!finished) finish();
     };
+    skipRef.current = skipNow;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && skipNow();
     el.addEventListener("pointerdown", skipNow, { passive: true });
     document.addEventListener("keydown", onKey);
@@ -137,6 +139,7 @@ export default function Preloader() {
       window.removeEventListener("stage:skip", stageOk);
       el.removeEventListener("pointerdown", skipNow);
       document.removeEventListener("keydown", onKey);
+      skipRef.current = null;
     };
 
     // The reveal: the same left-to-right page tear as a route change. The cover is part of the root snapshot, so the root keyframes
@@ -207,8 +210,22 @@ export default function Preloader() {
           </div>
         </div>
       </div>
+      {/* Outside aria-hidden so keyboard and screen-reader users can leave without waiting. */}
+      <button
+        type="button"
+        className="pl-skip"
+        onClick={() => skipRef.current?.()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            skipRef.current?.();
+          }
+        }}
+      >
+        Skip
+      </button>
       <span className="pl-status sr-only" role="status">
-        Loading
+        Loading. Press Escape or activate Skip to continue.
       </span>
     </>
   );

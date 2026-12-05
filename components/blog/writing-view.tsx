@@ -12,9 +12,9 @@ const subscribe = (cb: () => void) => {
 const snapshot = (): WritingView => (document.documentElement.getAttribute("data-wv") === "cabinet" ? "cabinet" : "list");
 
 /**
- * Cabinet | List switch. The choice lives on <html data-wv> (set before first paint by the inline script in app/blog/page.tsx, or here
- * on client navigations) so both panes can be shown or hidden by CSS alone. Without JS the attribute never exists: the list shows.
- * Both panes stay in the DOM, so every post is a link in either view.
+ * List | Cabinet switch. The choice lives on <html data-wv> (set before first paint by the inline script in app/layout.tsx, or here
+ * on client navigations) so both panes can be shown or hidden by CSS alone. Default is list; cabinet is opt-in and remembered.
+ * Without JS the attribute never exists: the list shows. Both panes stay in the DOM, so every post is a link in either view.
  */
 export default function WritingViewShell({ drawers, list }: { drawers: CabinetDrawer[]; list: React.ReactNode }) {
   const view = useSyncExternalStore(subscribe, snapshot, () => "list" as WritingView);
@@ -25,18 +25,6 @@ export default function WritingViewShell({ drawers, list }: { drawers: CabinetDr
       dispatchEvent(new Event("wv-change"));
     };
     if (!document.documentElement.hasAttribute("data-wv")) apply();
-    // Follow the OS motion and width settings until the reader makes an explicit choice.
-    const mqs = [matchMedia("(prefers-reduced-motion: reduce)"), matchMedia("(min-width: 640px)")];
-    const onMq = () => {
-      try {
-        if (localStorage.getItem(VIEW_KEY)) return;
-      } catch {
-        /* ignore */
-      }
-      apply();
-    };
-    mqs.forEach((m) => m.addEventListener("change", onMq));
-    return () => mqs.forEach((m) => m.removeEventListener("change", onMq));
   }, []);
 
   const set = (v: WritingView) => {
@@ -56,18 +44,19 @@ export default function WritingViewShell({ drawers, list }: { drawers: CabinetDr
           View
         </span>
         <div role="group" aria-labelledby="wv-label" className="cab-seg">
-          <button type="button" aria-pressed={view === "cabinet"} onClick={() => set("cabinet")}>
-            Cabinet
-          </button>
           <button type="button" aria-pressed={view === "list"} onClick={() => set("list")}>
             List
           </button>
+          <button type="button" aria-pressed={view === "cabinet"} onClick={() => set("cabinet")}>
+            Cabinet
+          </button>
         </div>
       </div>
+      {/* List first in the DOM so it is the default reading order; CSS still toggles visibility via data-wv. */}
+      <div data-pane="list">{list}</div>
       <div data-pane="cabinet">
         <Cabinet drawers={drawers} active={view === "cabinet"} />
       </div>
-      <div data-pane="list">{list}</div>
     </>
   );
 }

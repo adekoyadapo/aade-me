@@ -6,9 +6,10 @@ import { CV_SEEN_KEY as KEY } from "@/lib/cv-seal-script";
 
 /**
  * CV reveal (Stage 10). The real CV is always in the server HTML. Whether the sealed screen shows is decided before paint by
- * cvSealScript (lib/cv-seal-script.ts, inline, first child of #cv-root: JS on, motion allowed, not seen this session) and repeated here for client-side
- * navigation, where inline scripts do not run. States live on #cv-root as data-cv: sealed | measure | decoding | done | (none).
- * No JS, reduced motion and print never see the sealed screen. The engine (canvas, GSAP) loads after first paint.
+ * cvSealScript (lib/cv-seal-script.ts via InlineScript on hard loads: JS on, motion allowed, not seen this session) and repeated
+ * here for client-side navigation, where inline scripts do not re-execute. States live on #cv-root as data-cv:
+ * sealed | measure | decoding | done | (none). No JS, reduced motion and print never see the sealed screen.
+ * The engine (canvas, GSAP) loads after first paint.
  */
 const rootEl = () => document.getElementById("cv-root");
 const seen = () => {

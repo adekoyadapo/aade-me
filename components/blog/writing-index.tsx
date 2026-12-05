@@ -7,8 +7,8 @@ import { groupIntoDrawers } from "@/lib/taxonomy";
 const thumb = (url: string) => `/_next/image?url=${encodeURIComponent(url)}&w=384&q=75`;
 
 /**
- * Writing index. Two views over the same posts: the filing cabinet (drawers by topic, one drawer per post, see lib/taxonomy.ts) and the
- * dense list grouped by year (the island adds tag filtering and the hover preview). Both are server-rendered; the shell picks which shows.
+ * Writing index. Two views over the same posts: the dense list (default; year groups, tag filter, hover preview) and the filing cabinet
+ * (opt-in; drawers by topic, see lib/taxonomy.ts). Both are server-rendered; the shell picks which shows.
  */
 export default function WritingIndex({ posts }: { posts: BlogPost[] }) {
   const counts = new Map<string, number>();

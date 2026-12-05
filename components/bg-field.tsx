@@ -3,13 +3,12 @@
 import { useEffect } from "react";
 
 /**
- * The one page-ground system (replaces the old pointer-fx). A fixed full-viewport canvas under all content draws a visible
- * 45 degree halftone lattice that the pointer lights up with a decaying wake, sparkles and a soft sheen (lib/gl/field.ts, a
- * separate chunk loaded after first paint, raw WebGL, no library).
+ * The one page-ground system. A fixed full-viewport canvas under all content draws the carterogunsola-style paper stock:
+ * faint 45° halftone + fibre tooth, with a quiet pointer wake (lib/gl/field.ts, lazy chunk, raw WebGL).
  *
  *  - Off with NEXT_PUBLIC_FX_BG=0 at build time. On by default.
  *  - Reduced motion, Save-Data and coarse pointers: the static pattern is drawn once, no loop, no listeners.
- *  - No WebGL (or context lost): a CSS dot lattice at the same cell size plus a pointer glow that follows the eased pointer.
+ *  - No WebGL (or context lost): a faint CSS 45° lattice plus a soft pointer wake spot.
  *  - aria-hidden, pointer-events none, z-index below content, never affects layout.
  */
 const ON = process.env.NEXT_PUBLIC_FX_BG !== "0";

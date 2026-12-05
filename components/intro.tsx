@@ -21,7 +21,6 @@ export default function Intro() {
   return (
     <section id="home" data-hero className="hero">
       <WireframeBg />
-      <h1 className="sr-only">Ade A., Lead Architect, Enterprise Solutions Architecture</h1>
 
       <div className="art-field" data-art>
         {projectsData.map((p, i) => (
@@ -90,11 +89,15 @@ export default function Intro() {
       <StageGL />
 
       <div className="hero-id">
-        <p className="hero-id-name">Ade A.</p>
-        <p className="hero-id-role">Lead Architect, Enterprise Solutions Architecture<span className="hero-id-more">Agentic AI Programs &middot; Multi-Cloud Platforms</span></p>
+        <h1 className="hero-id-name">Ade A.</h1>
+        <p className="hero-id-role">
+          Lead Architect, Enterprise Solutions Architecture
+          <span className="hero-id-more">Agentic AI Programs &middot; Multi-Cloud Platforms</span>
+        </p>
         <p className="hero-id-org">Customer Architect at Elastic</p>
         <p className="hero-id-links">
           <Link href="/blog">Writing</Link>
+          <Link href="/cv">CV</Link>
           <Link href="/contact">Contact</Link>
         </p>
       </div>

@@ -52,7 +52,7 @@ export const isBlogPair = (a: string, b: string) => {
   return (x === "/blog" && y.startsWith("/blog/")) || (y === "/blog" && x.startsWith("/blog/"));
 };
 
-/** Which view the writing page shows. ?tag= forces the list; otherwise a stored choice wins; otherwise the list for phones and reduced motion, the cabinet elsewhere. */
+/** Which view the writing page shows. ?tag= forces the list; otherwise a stored choice wins; otherwise the list (cabinet is opt-in). */
 export type WritingView = "cabinet" | "list";
 export const VIEW_KEY = "wv";
 export function pickView(): WritingView {
@@ -64,8 +64,8 @@ export function pickView(): WritingView {
     /* ignore */
   }
   if (stored === "cabinet" || stored === "list") return stored;
-  return prefersReducedMotion() || !matchMedia("(min-width: 640px)").matches ? "list" : "cabinet";
+  return "list";
 }
 
 /** Same rule as pickView, as a string for the inline script that runs before first paint. */
-export const viewInitScript = `(function(){try{if(/[?&]tag=/.test(location.search)){document.documentElement.setAttribute("data-wv","list");return}var s=null;try{s=localStorage.getItem("wv")}catch(e){}var v=(s==="cabinet"||s==="list")?s:((matchMedia("(prefers-reduced-motion: reduce)").matches||!matchMedia("(min-width: 640px)").matches)?"list":"cabinet");document.documentElement.setAttribute("data-wv",v)}catch(e){}})()`;
+export const viewInitScript = `(function(){try{if(/[?&]tag=/.test(location.search)){document.documentElement.setAttribute("data-wv","list");return}var s=null;try{s=localStorage.getItem("wv")}catch(e){}var v=(s==="cabinet"||s==="list")?s:"list";document.documentElement.setAttribute("data-wv",v)}catch(e){}})()`;

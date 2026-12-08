@@ -34,8 +34,12 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
     });
     if (!res.ok) return false;
     // Cloudflare invalidates a token after one successful verification, so replays fail here.
-    const out = (await res.json()) as { success?: boolean };
-    return out.success === true;
+    const out = (await res.json()) as { success?: boolean; hostname?: string };
+    if (out.success !== true) return false;
+    // A token minted for another site that shares the public sitekey must not be accepted. Cloudflare's test keys report
+    // "example.com", and Vercel previews use other hostnames, so the check applies to the production deployment only.
+    const enforceHost = process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview";
+    return !enforceHost || out.hostname === "aade.me" || out.hostname === "www.aade.me";
   } catch {
     return false;
   }
@@ -73,15 +77,20 @@ export const sendEmail = async (formData: FormData) => {
     return { error: "Verification failed. Please try again." };
   }
 
-  // 5) Rate limits: per client prefix and a global ceiling (per-instance, see lib/rate-limit.ts)
+  // 5) Per-client rate limit (per-instance, see lib/rate-limit.ts)
   const ip = getClientIpFromHeaders(await headers());
-  if (!rateLimit(`contact:${ipBucket(ip)}`, 3, 5 * 60_000).ok || !rateLimit("contact:global", 30, 60 * 60_000).ok) {
+  if (!rateLimit(`contact:${ipBucket(ip)}`, 3, 5 * 60_000).ok) {
     return { error: "Too many submissions. Please try again later." };
   }
 
   // 6) Cloudflare Turnstile, server side
   if (!process.env.TURNSTILE_SECRET_KEY) return { error: "Service misconfigured. Please try again later." };
   if (!(await verifyTurnstile(turnstileToken, ip))) return { error: "Verification failed. Please try again." };
+
+  // The global ceiling only counts requests that passed Turnstile, so anonymous junk cannot exhaust it and lock real visitors out.
+  if (!rateLimit("contact:global", 30, 60 * 60_000).ok) {
+    return { error: "Too many submissions. Please try again later." };
+  }
 
   // 7) Content heuristics
   if (isSpamContent(message, senderEmail)) return { data: { dropped: true } };

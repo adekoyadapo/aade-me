@@ -62,19 +62,37 @@ function a11yFixes() {
  * javascript:/data:text/html URLs. Inline SVG, tables and normal attributes are untouched.
  */
 function stripDangerous() {
-  const BAD_TAGS = new Set(["script", "iframe", "object", "embed", "base", "meta", "link", "form"]);
-  const URL_ATTRS = new Set(["href", "src", "xLinkHref", "action", "formAction"]);
+  // math, template, noscript and foreignObject are the parser-differential carriers for mutation XSS (the serialised HTML is
+  // re-parsed by the browser with different namespace rules); nothing in the posts uses them.
+  const BAD_TAGS = new Set([
+    "script", "iframe", "object", "embed", "base", "meta", "link", "form",
+    "math", "template", "noscript", "foreignObject", "foreignobject", "frame", "frameset", "applet",
+  ]);
+  // "values", "to", "from" and "by" carry the target of SMIL animations; "poster", "srcSet" and "ping" can hold script URLs.
+  const URL_ATTRS = new Set(["href", "src", "xLinkHref", "action", "formAction", "poster", "srcSet", "ping", "values", "to", "from", "by"]);
   return (tree: Root) => {
     visit(tree, "element", (node: Element, index, parent) => {
       // Posts embed their own FAQPage JSON-LD; keep data blocks (never executed by browsers), drop executable scripts.
       const isLd = node.tagName === "script" && /^application\/(ld\+)?json$/i.test(String(node.properties?.type ?? ""));
-      if (BAD_TAGS.has(node.tagName) && !isLd && parent && typeof index === "number") {
+      const drop =
+        (BAD_TAGS.has(node.tagName) && !isLd) ||
+        // CSS is kept for SVG animation; markup-like text ("<") inside <style> is the mutation-XSS carrier.
+        (node.tagName === "style" && toString(node).includes("<")) ||
+        // SMIL can rewrite an href to javascript: at runtime.
+        ((node.tagName === "animate" || node.tagName === "set") && /href/i.test(String(node.properties?.attributeName ?? "")));
+      if (drop && parent && typeof index === "number") {
         parent.children.splice(index, 1);
         return ["skip", index];
       }
       const props = node.properties ?? {};
+      // Data blocks never load a source; a src on one is only ever a smuggling attempt.
+      if (node.tagName === "script") delete props.src;
       for (const key of Object.keys(props)) {
         if (/^on/i.test(key)) delete props[key];
+        // Hyperlink-auditing beacons to an arbitrary URL.
+        else if (key === "ping") delete props[key];
+        // Inline style: no overlays/positioning tricks, no legacy script-bearing CSS. Layout styles used by posts pass.
+        else if (key === "style" && /position\s*:\s*(fixed|absolute|sticky)|z-index|expression\s*\(|javascript:|vbscript:|-moz-binding|behavior\s*:|url\s*\(/i.test(String(props[key]).replace(/[\u0000- ]/g, " "))) delete props[key];
         else if (URL_ATTRS.has(key) && /^\s*(javascript|vbscript|data\s*:\s*text\/html)/i.test(String(props[key]).replace(/[\u0000-\u0020]/g, ""))) delete props[key];
       }
     });

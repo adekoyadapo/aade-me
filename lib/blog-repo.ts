@@ -61,6 +61,11 @@ export async function getAllPosts(): Promise<BlogPost[]> {
     const { data, content } = matter(raw);
 
     const slug = (data.slug as string) || file.replace(/\.(md|mdx)$/i, "");
+    // The slug goes into URLs, the sitemap and the RSS feed: refuse anything outside a conservative charset.
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
+      console.warn(`[blog] skipping ${file}: unsafe slug`);
+      continue;
+    }
     const title = (data.title as string) || slug;
     const date = (data.date as string) || new Date().toISOString().slice(0, 10);
     const rawUpdated: unknown = data.updated;

@@ -11,7 +11,8 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'images.contentstack.io',
-        pathname: '/**',
+        // One asset library only (the one a post uses), so /_next/image is not an open resizer for every tenant.
+        pathname: '/v3/assets/bltefdd0b53724fa2ce/**',
       },
     ],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],

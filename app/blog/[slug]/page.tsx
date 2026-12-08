@@ -15,6 +15,9 @@ import ShareButtons from "@/components/blog/share-buttons";
 import PostIslands from "@/components/blog/post-islands";
 import PostFx from "@/components/blog/post-fx";
 
+// Only slugs known at build time are served; anything else is a 404 without reading the content folder.
+export const dynamicParams = false;
+
 // Generate static params for all blog posts
 export async function generateStaticParams() {
   const slugs = await getAllSlugs();

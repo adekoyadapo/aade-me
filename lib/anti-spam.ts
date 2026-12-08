@@ -12,7 +12,16 @@ export function getClientIpFromHeaders(h: HeaderReader): string {
 
 /** Rate-limit key: IPv4 as is, IPv6 reduced to its /64 so one host cannot rotate addresses. */
 export function ipBucket(ip: string): string {
-  if (ip.includes(":")) return ip.split(":").slice(0, 4).join(":");
+  // IPv4-mapped IPv6 (::ffff:1.2.3.4) is the same client as 1.2.3.4.
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
+  if (mapped) return mapped[1];
+  if (ip.includes(":")) {
+    // Expand "::" so equal /64 prefixes always share a bucket, whatever the compression.
+    const [head, tail = ""] = ip.split("::");
+    const h = head ? head.split(":") : [];
+    const t = tail ? tail.split(":") : [];
+    return [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t].slice(0, 4).join(":").toLowerCase();
+  }
   return ip;
 }
 

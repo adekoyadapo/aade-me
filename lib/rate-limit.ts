@@ -26,8 +26,13 @@ export function rateLimit(
     for (const [k, v] of store) {
       if (!v.some((ts) => ts > windowStart)) store.delete(k);
     }
-    // Still full of live keys: fail safe by refusing new keys.
-    if (store.size > MAX_KEYS && !store.has(key)) return { ok: false, remaining: 0, resetAfterMs: windowMs };
+    // Still full of live keys: evict the oldest per-client entries instead of refusing newcomers. Refusing would let a flood of
+    // spoofed identities lock real visitors out; the worst case here is a weaker per-client limit, and Turnstile stays the real
+    // control. Global ceiling keys are never evicted.
+    for (const k of store.keys()) {
+      if (store.size <= MAX_KEYS) break;
+      if (!k.includes(":global")) store.delete(k);
+    }
   }
 
   const recent = (store.get(key) ?? []).filter((ts) => ts > windowStart);

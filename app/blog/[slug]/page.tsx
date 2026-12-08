@@ -127,13 +127,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   }
 
   const tocLinks = (
-    <ul className="space-y-1.5 text-sm">
+    <ul className="space-y-0.5 text-sm">
       {toc.map((t) => (
         <li key={t.id} className={t.depth === 3 ? "pl-3" : undefined}>
           <a
             data-toc-link
             href={`#${t.id}`}
-            className="block text-mute hover:text-fg transition-colors"
+            className="block py-0.5 text-mute hover:text-fg transition-colors"
           >
             {t.text}
           </a>
@@ -154,16 +154,22 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           data-rise
           data-cab-close
           aria-label="Close and return to the writing index"
-          className="post-x"
+          className="post-x group"
         >
           <Close className="h-5 w-5" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-full top-1/2 mr-2 -translate-y-1/2 whitespace-nowrap rounded-full border border-line bg-surface px-3 py-1 text-xs opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            Close
+          </span>
         </Link>
         <Link
           href="/blog"
           data-rise
           data-pv
           data-cab-close
-          className="inline-flex items-center gap-2 text-sm text-mute hover:text-fg transition-colors mb-8"
+          className="inline-flex min-h-6 items-center gap-2 text-sm text-mute hover:text-fg transition-colors mb-8"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Blog

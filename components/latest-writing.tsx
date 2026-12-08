@@ -11,7 +11,7 @@ export default async function LatestWriting() {
       <div className="wide">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading>Latest writing</SectionHeading>
-          <Link href="/blog" className="micro mb-8 underline underline-offset-4 hover:text-fg">
+          <Link href="/blog" className="micro mb-7 inline-flex min-h-6 items-center underline underline-offset-4 hover:text-fg">
             All posts
           </Link>
         </div>

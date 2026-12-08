@@ -140,12 +140,24 @@ export default function CvReveal({ file }: { file: string }) {
       <section ref={sealRef} className="cv-seal" aria-label="Sealed CV file">
         <div ref={pageRef} className="cv-seal-page" aria-hidden="true" />
         <div className="cv-seal-ui">
-          <p className="cv-seal-cap">{file} :: click to decode</p>
+          <p id="cv-seal-cap" className="cv-seal-cap">{file} :: click to decode</p>
           <div className="cv-seal-actions">
-            <button type="button" className="cv-decode" onClick={() => void play("seal")}>
+            {/* Inline styles: .cv-decode / .cv-skip in globals.css are unlayered and would beat Tailwind utilities. */}
+            <button
+              type="button"
+              className="cv-decode"
+              aria-describedby="cv-seal-cap"
+              style={{ minHeight: 44, fontSize: 16 }}
+              onClick={() => void play("seal")}
+            >
               Decode
             </button>
-            <button type="button" className="cv-skip" onClick={skip}>
+            <button
+              type="button"
+              className="cv-skip"
+              style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "0 0.75rem", fontSize: 14 }}
+              onClick={skip}
+            >
               Skip, show CV
             </button>
           </div>

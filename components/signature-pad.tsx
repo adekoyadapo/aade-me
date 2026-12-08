@@ -96,7 +96,7 @@ export default function SignaturePad({
       <button
         type="button"
         onClick={clear}
-        className="paper-label absolute right-0 top-1 rounded px-1 underline underline-offset-4 hover:text-fg"
+        className="paper-label absolute right-0 top-0 inline-flex min-h-6 items-center rounded px-1 underline underline-offset-4 hover:text-fg"
       >
         Clear signature
       </button>

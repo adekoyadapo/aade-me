@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="wide flex flex-col gap-6 text-xs sm:flex-row sm:items-center sm:justify-between">
         <small>
           &copy; {new Date().getFullYear()}{" "}
-          <Link href="/">
+          <Link href="/" className="inline-flex min-h-6 items-center align-middle">
             <span className="text-sm font-medium">Ade A.</span>
           </Link>{" "}
           All rights reserved.

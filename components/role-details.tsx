@@ -77,7 +77,7 @@ export default function RoleDetails({ children }: { children: React.ReactNode })
 
   return (
     <details ref={details} className="mt-1 text-sm text-mute">
-      <summary onClick={toggle} className="cursor-pointer select-none hover:text-fg">Details</summary>
+      <summary onClick={toggle} className="-my-0.5 cursor-pointer select-none py-0.5 hover:text-fg">Details</summary>
       <div ref={body} className="overflow-hidden">
         {children}
       </div>

@@ -1244,7 +1244,7 @@ html.lenis {
   scroll-margin-top: 0;
 }
 .hero[data-lock="1"] {
-  touch-action: pan-x pinch-zoom; /* vertical swipes step projects while the stage owns the gesture */
+  touch-action: pan-y pinch-zoom; /* vertical swipes scroll the page natively; horizontal swipes reach the stage (HeroStageControls) */
 }
 .art-field {
   position: absolute;
@@ -1256,7 +1256,7 @@ html.lenis {
 .art-card {
   --dur: 0.95s;
   --ease: cubic-bezier(0.65, 0.04, 0.18, 1);
-  --x: 50; --y: 50; --w: 22cqw; --ar: 1; --ry: 0deg; --r: 0deg;
+  --x: 50; --y: 50; --yp: 0px; --w: 22cqw; --ar: 1; --ry: 0deg; --r: 0deg;
   --poly: var(--poly-t); --sh: 0.55; --rim: 1; --ga: 0.1; --pad: 7px; --ir: 2px; --z: 3; --k: 12;
   position: absolute;
   left: 0;
@@ -1267,7 +1267,7 @@ html.lenis {
   pointer-events: auto;
   cursor: pointer;
   opacity: 1;
-  transform: translate(calc(var(--x) * 1cqw - 50%), calc(var(--y) * 1cqh - 50%)) perspective(1400px) rotateY(var(--ry)) rotate(var(--r));
+  transform: translate(calc(var(--x) * 1cqw - 50%), calc(var(--y) * 1cqh + var(--yp) - 50%)) perspective(1400px) rotateY(var(--ry)) rotate(var(--r));
   translate: calc(var(--mx, 0) * var(--k) * 1px) calc(var(--my, 0) * var(--k) * 0.7px);
   transition: transform var(--dur) var(--ease), width var(--dur) var(--ease), opacity 0.5s ease, translate 0.35s ease-out;
 }
@@ -1356,10 +1356,6 @@ html.lenis {
 /* Slots, mobile first (390 x 844). Positions are percentages of the stage (cqw, cqh) at the card centre. */
 .art-card[data-slot="0"] { --x: 50; --y: 28; --w: 86cqw; --ar: 1.62; --ry: 7deg; --r: 0deg; }
 .art-card[data-slot="1"] { --x: 76; --y: 72; --w: 27cqw; --r: 1deg; }
-@media (max-width: 1023px) {
-  /* Leave room for the identity block under the header. */
-  .art-card[data-slot="0"] { --y: 38; --w: 66cqw; }
-}
 .art-card[data-slot="2"] { --x: 96; --y: 17; --w: 22cqw; --r: 30deg; }
 .art-card[data-slot="3"] { --x: 98; --y: 88; --w: 22cqw; --r: -32deg; }
 .art-card[data-slot="4"] { --x: 2; --y: 80; --w: 22cqw; --r: 26deg; }
@@ -1375,6 +1371,7 @@ html.lenis {
   inset: 0;
   z-index: 7;
   pointer-events: none;
+  container-type: size; /* same box as .art-field, so the caption can use the featured card's cqw/cqh sizes */
 }
 .art-cap {
   position: absolute;
@@ -1547,8 +1544,53 @@ html.lenis {
   color: var(--fg);
 }
 
+@media (max-width: 1023px) {
+  /* Stacked stage (phone and tablet): identity block, then the featured card, then the caption, then the controls, top to bottom.
+     --id-b is where the identity chips end (measured: about 239 px at 390, 296 px at 1023, with room to spare); everything below is
+     placed from it so the card can never sit on the chips and the caption can never sit on the card. */
+  .hero {
+    --id-b: 256px;
+    --gap-card: 16px; /* identity chips to card */
+    --gap-cap: 28px; /* card to caption */
+    --cap-h: 170px; /* tallest caption: count, two-line title, chips, button */
+    --ctrl-h: 176px; /* controls bottom offset (8.5rem) plus their height and a little air */
+    --fy: calc(var(--id-b) + var(--gap-card)); /* card top */
+    --fw: max(min(66cqw, (100cqh - var(--fy) - var(--gap-cap) - var(--cap-h) - var(--ctrl-h)) * 1.62), 44cqw); /* card width, capped by the free height */
+    --fh: calc(var(--fw) / 1.62);
+  }
+  .art-card[data-slot="0"] { --y: 0; --yp: calc(var(--fy) + var(--fh) / 2); --w: var(--fw); }
+  .art-cap {
+    top: calc(var(--fy) + var(--fh) + var(--gap-cap));
+    transform: translateX(-50%);
+  }
+  /* The top-left corner tile drops below the identity block so it no longer sits behind the name and the chips. */
+  .art-card[data-slot="5"] { --y: 40; }
+  /* The next-project tile rides at the right edge of the caption's last row (its button), where the caption is narrowest. */
+  .art-card[data-slot="1"] { --x: 89; --y: 0; --yp: calc(var(--fy) + var(--fh) + var(--gap-cap) + var(--cap-h) - 10px); --w: 22cqw; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero { --id-b: 304px; }
+  /* The next-project tile moves right so it clears the caption block. */
+  .art-card[data-slot="1"] { --x: 88.5; --y: 74; --yp: 0px; --w: 21cqw; }
+}
+@media (max-width: 1023px) and (max-height: 720px) {
+  /* Short screens (small phones, landscape): the controls drop lower and the card may shrink further, so the stack still fits. */
+  .hero {
+    --cap-h: 162px;
+    --ctrl-h: 112px;
+    --fw: max(min(66cqw, (100cqh - var(--fy) - var(--gap-cap) - var(--cap-h) - var(--ctrl-h)) * 1.62), 36cqw);
+  }
+  .stage-ctrl { bottom: 3.5rem; }
+}
 @media (min-width: 1024px) {
-  .art-card[data-slot="0"] { --x: 22.6; --y: 53.5; --w: min(35cqw, 46rem); --ar: 1.72; --ry: 10deg; --r: 0deg; }
+  /* Featured card: centred at 53.5% of the stage, but never above the identity chips (--fy is their bottom plus a gap). */
+  .hero {
+    --id-b: 304px;
+    --fy: calc(var(--id-b) + 16px);
+    --fw: min(35cqw, 46rem);
+    --fh: calc(var(--fw) / 1.72);
+  }
+  .art-card[data-slot="0"] { --x: 22.6; --y: 0; --yp: max(53.5cqh, calc(var(--fy) + var(--fh) / 2)); --w: var(--fw); --ar: 1.72; --ry: 10deg; --r: 0deg; }
   .art-card[data-slot="1"] { --x: 66.5; --y: 54; --w: clamp(120px, 12.5cqw, 230px); --r: 1deg; }
   .art-card[data-slot="2"] { --x: 91.5; --y: 17; --w: clamp(110px, 11.8cqw, 215px); --r: 33deg; }
   .art-card[data-slot="3"] { --x: 94; --y: 89; --w: clamp(110px, 11.8cqw, 215px); --r: -33deg; }
@@ -1570,7 +1612,7 @@ html.lenis {
   }
 }
 @media (min-width: 1024px) and (max-height: 700px) {
-  .art-card[data-slot="0"] { --w: min(35cqw, 80cqh); }
+  .hero { --fw: min(35cqw, 80cqh); }
 }
 @media (prefers-reduced-motion: reduce) {
   .art-float {

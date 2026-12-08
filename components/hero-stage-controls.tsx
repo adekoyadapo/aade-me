@@ -15,13 +15,14 @@ const FORM = "input,textarea,select,[contenteditable],[data-scroll-lock],[data-l
 /**
  * Home stage island. The artwork cards, captions and the project list are server-rendered; this
  * (1) moves the chosen project's card to the large slot and shows its caption,
- * (2) steps through the projects with wheel, trackpad, swipe, arrow keys, the prev/next buttons and the dots,
+ * (2) steps through the projects with horizontal wheel, trackpad or swipe gestures, Left/Right keys, the prev/next buttons and the dots,
  * (3) scrambles the featured title into the next one (static under reduced motion),
  * (4) pointer parallax on fine pointers. CSS does the moving; the only timers are a 40 ms interval while a title scrambles.
  *
- * Scroll compromise: while the page is at the top, a gesture steps projects. At the last project a further down gesture
- * (and at the first one an up gesture) is left alone so normal page scroll takes over. Reduced motion: no wheel, swipe or
- * vertical-arrow capture and no scramble; the buttons and dots swap instantly.
+ * Scroll rule: the stage never takes a vertical gesture. A wheel or trackpad gesture steps projects only when it is horizontal
+ * (|deltaX| > |deltaY|), a touch swipe only when it is horizontal, and the page scrolls normally for everything else (wheel, swipe,
+ * Up/Down/Space/PageDown). At the first or last project a horizontal gesture past the end is left alone too. Reduced motion: no wheel
+ * or swipe capture and no scramble; the buttons and dots swap instantly.
  */
 export default function HeroStageControls({ titles }: { titles: string[] }) {
   const [index, setIndex] = useState(0);
@@ -61,7 +62,7 @@ export default function HeroStageControls({ titles }: { titles: string[] }) {
       if (i === index) el.setAttribute("data-active", "true");
       else el.removeAttribute("data-active");
     });
-    hero.dataset.lock = matchMedia(MOTION).matches && scrollY <= 1 && index < total - 1 ? "1" : "";
+    hero.dataset.lock = matchMedia(MOTION).matches && scrollY <= 1 ? "1" : "";
     hero.dataset.index = String(index);
 
     if (!mounted.current) {
@@ -122,7 +123,8 @@ export default function HeroStageControls({ titles }: { titles: string[] }) {
     const atTop = () => scrollY <= 1;
     const overlay = () => !!document.querySelector("[data-scroll-lock]") || document.documentElement.hasAttribute("data-preload");
 
-    // Wheel and trackpad. Capture phase, so Lenis never sees a gesture the stage owns.
+    // Wheel and trackpad: horizontal gestures only. A vertical-dominant gesture is never touched (no preventDefault, no stopPropagation),
+    // so the page, and Lenis, scroll as usual. Capture phase, so Lenis never sees a horizontal gesture the stage owns.
     let acc = 0;
     let lastT = 0;
     let lastMag = 0;
@@ -130,19 +132,12 @@ export default function HeroStageControls({ titles }: { titles: string[] }) {
     let armed = true;
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || !mq.matches) return;
-      const now = performance.now();
       const t = e.target as Element | null;
-      if (!atTop()) {
-        armed = false; // the tail of a scroll that reached the top must not step
-        lastT = now;
-        return;
-      }
-      if (overlay() || t?.closest?.(FORM)) return;
+      if (!atTop() || overlay() || t?.closest?.(FORM)) return;
       const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
-      const dx = e.deltaX * k;
-      const dy = e.deltaY * k;
-      const d = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
-      if (!d) return;
+      const d = e.deltaX * k;
+      if (Math.abs(d) <= Math.abs(e.deltaY * k)) return; // vertical (or diagonal-vertical): leave it to the page
+      const now = performance.now();
       const dir = d > 0 ? 1 : -1;
       const mag = Math.abs(d);
       // A new gesture: a pause, a reversal, or a clear acceleration after inertia decays.
@@ -154,7 +149,7 @@ export default function HeroStageControls({ titles }: { titles: string[] }) {
       lastMag = mag;
       lastDir = dir;
       const next = cur.current + dir;
-      if (armed && (next < 0 || next > last)) return; // edge: normal page scroll
+      if (armed && (next < 0 || next > last)) return; // edge: leave the gesture alone
       e.preventDefault();
       e.stopPropagation();
       if (!armed || now < lockUntil.current) return;
@@ -166,7 +161,9 @@ export default function HeroStageControls({ titles }: { titles: string[] }) {
     };
     window.addEventListener("wheel", onWheel, { passive: false, capture: true });
 
-    // Swipe. touch-action is pan-x while the stage owns vertical swipes (see data-lock), so the first move is cancelable.
+    // Swipe: horizontal only. touch-action is pan-y while the stage is active (see data-lock), so the browser scrolls the page for any
+    // vertical swipe without asking us, and a horizontal swipe reaches this handler as a cancelable touchmove. A vertical-dominant
+    // swipe is ignored here and never prevented.
     let touch: { x: number; y: number; done: boolean } | null = null;
     const onTouchStart = (e: TouchEvent) => {
       touch = mq.matches && atTop() && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, done: false } : null;
@@ -176,10 +173,10 @@ export default function HeroStageControls({ titles }: { titles: string[] }) {
       const dx = e.touches[0].clientX - touch.x;
       const dy = e.touches[0].clientY - touch.y;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 14) return;
-      touch.done = true;
-      const dir = Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 1 : -1) : dx < 0 ? 1 : -1;
-      const next = cur.current + dir;
-      if (next < 0 || next > last) return; // edge: normal page scroll
+      touch.done = true; // decide once per gesture
+      if (Math.abs(dx) <= Math.abs(dy)) return; // vertical: the page scrolls
+      const next = cur.current + (dx < 0 ? 1 : -1);
+      if (next < 0 || next > last) return; // edge: leave it alone
       if (e.cancelable) e.preventDefault();
       if (performance.now() >= lockUntil.current) jump(next);
     };
@@ -191,13 +188,12 @@ export default function HeroStageControls({ titles }: { titles: string[] }) {
     hero.addEventListener("touchend", onTouchEnd, { passive: true });
     hero.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
-    // Keys. Left and right always; up and down only when motion is allowed. At the ends the browser keeps the key.
+    // Keys. Left and right step projects; Up and Down are left to the browser so the keyboard can scroll the page. At the ends the browser keeps the key.
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !atTop() || overlay()) return;
       if ((e.target as Element | null)?.closest?.(FORM)) return;
       const k = e.key;
-      const dir =
-        k === "ArrowRight" || (k === "ArrowDown" && mq.matches) ? 1 : k === "ArrowLeft" || (k === "ArrowUp" && mq.matches) ? -1 : 0;
+      const dir = k === "ArrowRight" ? 1 : k === "ArrowLeft" ? -1 : 0;
       if (!dir) return;
       const next = cur.current + dir;
       if (next < 0 || next > last) return;
@@ -206,9 +202,9 @@ export default function HeroStageControls({ titles }: { titles: string[] }) {
     };
     window.addEventListener("keydown", onKey);
 
-    // data-lock (touch-action) follows scroll position and index.
+    // data-lock (touch-action: pan-y) follows scroll position and the motion preference.
     const sync = () => {
-      hero.dataset.lock = mq.matches && atTop() && cur.current < last ? "1" : "";
+      hero.dataset.lock = mq.matches && atTop() ? "1" : "";
     };
     window.addEventListener("scroll", sync, { passive: true });
     mq.addEventListener("change", sync);

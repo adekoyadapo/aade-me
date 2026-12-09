@@ -5,13 +5,15 @@ export default function Footer() {
   return (
     <footer className="gutter border-t border-line py-10 text-mute">
       <div className="wide flex flex-col gap-6 text-xs sm:flex-row sm:items-center sm:justify-between">
-        <small>
+        {/* One size and one baseline for the whole line: the name is set apart by colour and weight only. The hit area of
+            footer links is enlarged globally (see "Touch targets" in globals.css), so the link needs no box of its own. */}
+        <p className="text-xs leading-6">
           &copy; {new Date().getFullYear()}{" "}
-          <Link href="/" className="inline-flex min-h-6 items-center align-middle">
-            <span className="text-sm font-medium">Ade A.</span>
+          <Link href="/" className="font-medium text-fg underline-offset-4 hover:underline focus-visible:underline">
+            Ade A.
           </Link>{" "}
           All rights reserved.
-        </small>
+        </p>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {navLinks.map((l) => (

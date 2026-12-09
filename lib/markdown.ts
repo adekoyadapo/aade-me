@@ -57,6 +57,20 @@ function a11yFixes() {
   };
 }
 
+// CSS with comments and escapes resolved, so keywords split by a comment or written with CSS escapes cannot hide from BAD_CSS.
+const cssNorm = (css: string) =>
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\\([0-9a-f]{1,6})[ \t\n\r\f]?/gi, (_m, h: string) => {
+      const n = parseInt(h, 16);
+      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
+    })
+    .replace(/\\(.)/g, "$1")
+    .replace(/[\u0000- ]/g, " ");
+// Overlays/positioning tricks, legacy script-bearing CSS, and anything that loads an external URL. Layout styles used by posts pass.
+const BAD_CSS =
+  /position\s*:\s*(fixed|absolute|sticky)|z-index|expression\s*\(|javascript:|vbscript:|-moz-binding|behavior\s*:|url\s*\(|image-set\s*\(|\bsrc\s*\(|@import/i;
+
 /**
  * Defence in depth for author-written raw HTML: drop executable script/iframe/object/embed, on* handlers and
  * javascript:/data:text/html URLs. Inline SVG, tables and normal attributes are untouched.
@@ -77,9 +91,9 @@ function stripDangerous() {
       const drop =
         (BAD_TAGS.has(node.tagName) && !isLd) ||
         // CSS is kept for SVG animation; markup-like text ("<") inside <style> is the mutation-XSS carrier.
-        (node.tagName === "style" && toString(node).includes("<")) ||
-        // SMIL can rewrite an href to javascript: at runtime.
-        ((node.tagName === "animate" || node.tagName === "set") && /href/i.test(String(node.properties?.attributeName ?? "")));
+        (node.tagName === "style" && (toString(node).includes("<") || BAD_CSS.test(cssNorm(toString(node))))) ||
+        // SMIL animation elements can rewrite an href to javascript: at runtime; no post uses SMIL.
+        /^(animate|set|discard)/i.test(node.tagName);
       if (drop && parent && typeof index === "number") {
         parent.children.splice(index, 1);
         return ["skip", index];
@@ -91,8 +105,8 @@ function stripDangerous() {
         if (/^on/i.test(key)) delete props[key];
         // Hyperlink-auditing beacons to an arbitrary URL.
         else if (key === "ping") delete props[key];
-        // Inline style: no overlays/positioning tricks, no legacy script-bearing CSS. Layout styles used by posts pass.
-        else if (key === "style" && /position\s*:\s*(fixed|absolute|sticky)|z-index|expression\s*\(|javascript:|vbscript:|-moz-binding|behavior\s*:|url\s*\(/i.test(String(props[key]).replace(/[\u0000- ]/g, " "))) delete props[key];
+        // Inline style: see BAD_CSS.
+        else if (key === "style" && BAD_CSS.test(cssNorm(String(props[key])))) delete props[key];
         else if (URL_ATTRS.has(key) && /^\s*(javascript|vbscript|data\s*:\s*text\/html)/i.test(String(props[key]).replace(/[\u0000-\u0020]/g, ""))) delete props[key];
       }
     });

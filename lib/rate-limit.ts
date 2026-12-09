@@ -31,7 +31,7 @@ export function rateLimit(
     // control. Global ceiling keys are never evicted.
     for (const k of store.keys()) {
       if (store.size <= MAX_KEYS) break;
-      if (!k.includes(":global")) store.delete(k);
+      if (k !== "contact:global") store.delete(k);
     }
   }
 

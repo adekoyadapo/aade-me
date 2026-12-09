@@ -79,7 +79,7 @@ export const sendEmail = async (formData: FormData) => {
 
   // 5) Per-client rate limit (per-instance, see lib/rate-limit.ts)
   const ip = getClientIpFromHeaders(await headers());
-  if (!rateLimit(`contact:${ipBucket(ip)}`, 3, 5 * 60_000).ok) {
+  if (!rateLimit(`contact:ip:${ipBucket(ip)}`, 3, 5 * 60_000).ok) {
     return { error: "Too many submissions. Please try again later." };
   }
 

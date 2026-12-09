@@ -2,19 +2,13 @@ import React from "react";
 import { CgOrganisation, CgWorkAlt } from "react-icons/cg";
 import { FaGit, FaReact, FaAws, FaGitAlt, FaLinux, FaWindows, FaServer, FaNetworkWired, FaPython, FaNodeJs, FaDev, FaDatabase, FaJava, FaDocker, FaGithub, FaGitlab, FaUbuntu, FaApple, FaJenkins, FaPhp, FaLock, FaCloud, FaTerminal } from "react-icons/fa";
 import { LuGraduationCap } from "react-icons/lu";
-import k8smultitenantImg from "@/public/k8sMultitenant.png";
-import aspirehub from "@/public/aspirehub.png";
-import ragchatbot from "@/public/chatbot.png"
-import llmlocalrag from "@/public/llmlocalrag.png"
-import infraApp from "@/public/infra-app.png"
-import serverless from "@/public/serverless.png"
+import { resume } from "@/lib/resume";
 import aws_csa from "@/public/badges/aws_csa.png"
 import aws_csp from "@/public/badges/aws_csp.png"
 import aws_dva from "@/public/badges/aws_dva.png"
 import aws_dve from "@/public/badges/aws_dve.png"
 import ccnpe from "@/public/badges/ccnpe.png"
 import ccsec from "@/public/badges/ccsec.png"
-import lpi from "@/public/badges/lpi.png"
 import mcaa from "@/public/badges/mcaa.png"
 import mcasa from "@/public/badges/mcasa.png"
 import mcde from "@/public/badges/mcde.png"
@@ -22,12 +16,9 @@ import vcpdc from "@/public/badges/vcpdc.png"
 import vcpnv from "@/public/badges/vcpnv.png"
 import cka from "@/public/badges/cka.png"
 import ckad from "@/public/badges/ckad.png"
-import vcp from "@/public/badges/vcp.png"
 import pcne from "@/public/badges/pcne.png"
 import pcde from "@/public/badges/pcde.png"
 import pcsp from "@/public/badges/pcsp.png"
-import ibm from "@/public/badges/ibm.png"
-import archchat from "@/public/archchat.png"
 import eca from "@/public//badges/eca.png"
 import ecp from "@/public//badges/ecp.png"
 import egp from "@/public//badges/egp.png"
@@ -44,323 +35,270 @@ import { SiAnsible, SiApache, SiAqua, SiArtifacthub, SiBuildkite,
   SiTerraform, SiTravisci, SiVagrant, SiVirtualbox, SiVmware, SiWordpress, SiLangchain, SiOllama, SiGooglegemini
 } from "react-icons/si";
 
-export const links = [
-  {
-    name: "Home",
-    hash: "#home",
-  },
-  {
-    name: "About",
-    hash: "#about",
-  },
-  {
-    name: "Projects",
-    hash: "#projects",
-  },
-  {
-    name: "Skills",
-    hash: "#skills",
-  },
-  {
-    name: "Experience",
-    hash: "#experience",
-  },
-  {
-    name: "Certifications",
-    hash: "#certifications",
-  },
-  {
-    name: "Blog",
-    hash: "/blog",
-  },
-  {
-    name: "Contact",
-    hash: "#contact",
-  },
-] as const;
 
+/** Work record for /about, derived from lib/resume.ts (the single source). Newest first, then earlier roles, then education. */
 export const experiencesData = [
-  {
-    title: "Customer Architect",
-    location: "Elastic, CA, US",
-    description:
-      "Serve as a Trusted Technical Advisor, driving adoption and expansion of Elastic solutions across Search, Observability, and Security. \
-      Design and deliver AI-powered architectures leveraging Elasticsearch enterprise-grade features. \
-      Architect enterprise-grade observability platforms using defined solutions for petabyte-scale log analytics. \
-      Lead Security use-case deployments integrating SIEM, threat detection, and Attack Discovery for Fortune 500 customers. \
-      Define Technical Success Plans aligned to customer business outcomes, translating complex Elastic capabilities into measurable ROI.",
+  ...resume.roles.map((r) => ({
+    title: r.title,
+    location: `${r.company}, ${r.place}`,
+    bullets: [...r.bullets] as string[],
     icon: React.createElement(CgOrganisation),
-    date: "2024 - Present",
-  },
-  {
-    title: "Lead Cloud Solutions Architect",
-    location: "360ace Tech, AB, CA",
-    description:
-      "As a consultant and owner of 360ace Tech, I helped multiple small and large-scale customers in their cloud adoption journey, \
-      implementing foundation, migration, security, and integration solutions based on their business requirements.",
-    icon: React.createElement(CgOrganisation),
-    date: "2021 - 2024",
-  },
-  {
-    title: "Cloud Architect",
-    location: "SADA, CA, US",
-    description:
-      "Designed and implemented large-scale foundational cloud architectural solutions for enterprise customers. \
-      Performed large-scale workload migration, implementing infrastructure and application modernization requirements for customers. \
-      Performed training and workshops for internal and external stakeholders with an emphasis on cloud adoption strategies.",
+    date: r.dates.replace(" – ", " - "),
+  })),
+  ...resume.earlier.map((r) => ({
+    title: r.title,
+    location: `${r.company}, ${r.place}`,
+    bullets: [r.text] as string[],
     icon: React.createElement(CgWorkAlt),
-    date: "2021 - 2023",
-  },
+    date: r.dates.replace(" – ", " - "),
+  })),
   {
-    title: "Customer Engineer, Reliability Engineer",
-    location: "Tetrate, Milpitas, US",
-    description:
-      "Implemented application modernization solutions with dockerized workloads and Kubernetes across large scale enterprise, \
-      leveraging istio service mesh for network security and traffic management, with Otel, for trace visibility and logging, and Elasticsearch for search and analytics.\
-      Implemented SRE solutions for customers across multiple cloud platforms for day-2 operations of Tetrate service bridge and Istio solutions.",
-    icon: React.createElement(CgWorkAlt),
-    date: "2021 - 2021",
-  },
-  {
-    title: "DevOps Specialist",
-    location: "Telus, Edmonton, CA",
-    description:
-      "Designed and implemented application modernization, CI/CD, and platform engineering for workloads across multiple frameworks. \
-      Architected and implemented containerized workloads across various Kubernetes platforms - AKS, GKE, EKS, and OpenShift. \
-      Designed, implemented, and managed SDDC (virtualization, storage, networking) solutions for CDN workloads required for content delivery.\
-      Leveraged IaC for automated deployments across the enterprise.",
-    icon: React.createElement(CgWorkAlt),
-    date: "2019 - 2021",
-  },
-  {
-    title: "Senior Network and Systems Administrator",
-    location: "Calgary Parking Authority, Calgary, CA",
-    description:
-      "Redesigned the enterprise IT infrastructure and implemented key security solutions to meet PCI and SOC standards. \
-      Implemented Office 365 integrations and migration of internal services to cloud platforms on AWS and Azure. \
-      Designed, implemented and managed SDDC (virtualization, storage, networking) solutions. \
-      Implemented application modernization solutions with dockerized workloads and Kubernetes accross the enterprise",
-    icon: React.createElement(CgWorkAlt),
-    date: "2018 - 2019",
-  },
-  {
-    title: "Manager Infrastructure and Enterprise Solution ",
-    location: "Web4Africa, Johannesburg, ZA",
-    description:
-      "Implemented data center collocation across multiple regions in Africa. \
-      Designed and implemented IPv6 adoption across the enterprise with internet (BGP) and internet exchange integration across multiple data centers. \
-      Designed and implemented large-scale infrastructure automation and proactive management across the web hosting platform improving customer retention and overall business revenue",
-    icon: React.createElement(CgWorkAlt),
-    date: "2016 - 2018",
-  },
-    {
-    title: "Infrastructure and DevOps Specialist",
-    location: "Konga Online, Capetown, ZA",
-    description:
-      "Implemented campus area infrastructure solution for the company warehouse. \
-      Developed and implemented hybrid cloud solutions for VPN, authentication, database and ETL solutions across on-premise end-users and the cloud infrastructure. \
-      Developed and implemented CICD solutions, monitoring and management of local and cloud-based infrastructure and application.",
-    icon: React.createElement(CgWorkAlt),
-    date: "2014 - 2016",
-  },
-  {
-    title: "Enterprise Network Infrastructure Engineer",
-    location: "Swift Networks, Lagos, NG",
-    description:
-      "Expanded Data Center Infrastructure, integrating new Servers, networking devices and WAN connectivity. \
-      Managed over 200 cell sites and integrated LTE solutions across the metropolis and other regions in the country. \
-      Coordinated and managed 5 - 10 engineers providing training, mentorship and guidance for improving their work efficiently",
-    icon: React.createElement(CgWorkAlt),
-    date: "2011 - 2014",
-  },
-    {
-    title: "B.Eng, Electronics Engineering",
-    location: "FUTA - Akure, NG",
-    description:
-      "Graduated as an Eletrical and Eletronics Engineer with a major in Embedded systems.",
+    title: resume.education.degree,
+    location: resume.education.school,
+    bullets: [] as string[],
     icon: React.createElement(LuGraduationCap),
-    date: "2010",
+    date: resume.education.year,
   },
-] as const;
+];
 
 export const projectsData = [
   {
-    title: "Pulumi Infra App",
+    slug: "es-cluster-triage-agent",
+    title: "Elasticsearch Cluster Triage Agent",
     description:
-      "A python based app that allows you to create and destroy storage buckets on AWS and GCP using Pulumi",
-    tags: ["GCP", "AWS", "Pulumi", "Python"],
-    imageUrl: infraApp,
-    projecUrl: "https://github.com/adekoyadapo/python-infra-app",
+      "An AI day-2 operations agent deployed into Kibana Agent Builder. Alerts or schedules trigger an ES|QL workflow, and 19 diagnostic tools across 5 skill groups produce a root-cause report.",
+    tags: ["Elasticsearch", "Agent Builder", "ES|QL", "Python", "TypeScript"],
+    image: "/projects/es-cluster-triage-agent.webp",
+    alt: "Diagram of the cluster triage agent: alert and schedule triggers feed a workflow, an AI agent with five skill groups, and a root-cause report card.",
+    projecUrl: "https://github.com/adekoyadapo/es-cluster-triage-agent",
+    links: [
+      { label: "Repository", href: "https://github.com/adekoyadapo/es-cluster-triage-agent" },
+    ],
   },
   {
-    title: "Demo - AWS Serverless Deployment",
+    slug: "es-jin-airgaped",
+    title: "Air-Gapped Semantic Search",
     description:
-      "Simple terraform deployment for a REST API with AWS serverless infrastructure, API Gateway, s3 and Lambda",
-    tags: ["AWS", "Serverless", "Lambda", "API-Gatewway", "Terraform"],
-    imageUrl: serverless,
-    projecUrl: "https://github.com/adekoyadapo/aws-serverless",
+      "One command runs Elasticsearch, Kibana and Jina's embedding and reader containers locally. semantic_text handles chunking and embedding, with hybrid search through RRF and no outbound API calls.",
+    tags: ["Elasticsearch", "Semantic Search", "Jina AI", "Docker", "RAG"],
+    image: "/projects/es-jin-airgaped.webp",
+    alt: "Diagram of air-gapped semantic search: a dashed boundary with a lock around a reader, embedding model and Elasticsearch, with a struck-out cloud outside.",
+    projecUrl: "https://github.com/adekoyadapo/es-jin-airgaped",
+    links: [
+      { label: "Repository", href: "https://github.com/adekoyadapo/es-jin-airgaped" },
+    ],
   },
   {
-    title: "K8s Multitenant App",
+    slug: "es-app-pwdless",
+    title: "Passwordless SSO for Elasticsearch",
     description:
-      "A simple containerized based application packaged with helm and deployed with kubenetes as a multi-tenant application on kubernetes",
-    tags: ["Python", "Terraform", "Kubernetes", "K3d", "Helm"],
-    imageUrl: k8smultitenantImg,
+      "A disposable k3d and ECK lab where Keycloak brokers OpenLDAP into Kibana over SAML and into Java, Python and Node apps over OIDC client credentials, validated by the Elasticsearch JWT realm.",
+    tags: ["Elasticsearch", "Keycloak", "SAML", "OIDC", "Kubernetes", "ECK"],
+    image: "/projects/es-app-pwdless.webp",
+    alt: "Diagram of passwordless SSO: a directory feeds Keycloak, which signs users into Kibana over SAML and web apps over OIDC, both backed by Elasticsearch.",
+    projecUrl: "https://github.com/adekoyadapo/es-app-pwdless",
+    links: [
+      { label: "Repository", href: "https://github.com/adekoyadapo/es-app-pwdless" },
+    ],
+  },
+  {
+    slug: "es-otel-monitoring",
+    title: "Elasticsearch Monitoring with EDOT",
+    description:
+      "A local ECK lab that compares four ways to collect Elasticsearch monitoring data: EDOT autoops, Elastic Agent with the EDOT runtime, an API-key collector gateway, and upstream collector-contrib.",
+    tags: ["Elasticsearch", "OpenTelemetry", "EDOT", "ECK", "Observability"],
+    image: "/projects/es-otel-monitoring.webp",
+    alt: "Diagram of four monitoring collection paths from a main Elasticsearch cluster, converging on a monitoring cluster and a Kibana dashboard.",
+    projecUrl: "https://github.com/adekoyadapo/es-otel-monitoring",
+    links: [
+      { label: "Repository", href: "https://github.com/adekoyadapo/es-otel-monitoring" },
+    ],
+  },
+  {
+    slug: "tech-writer",
+    title: "Technical Writer for Claude Code",
+    description:
+      "A Claude Code plugin that drafts technical content from your own samples first, researches with the Elastic docs MCP, routes work across Haiku, Sonnet and Opus, and generates SVG figures.",
+    tags: ["Claude Code", "MCP", "AI Agents", "Python"],
+    image: "/projects/tech-writer.webp",
+    alt: "Diagram of the technical writer plugin: three model orbs feed a document with a pen badge, a figure window and an MCP plug to the docs.",
+    projecUrl: "https://github.com/adekoyadapo/tech-writer",
+    links: [
+      { label: "Repository", href: "https://github.com/adekoyadapo/tech-writer" },
+    ],
+  },
+  {
+    slug: "es-uam",
+    title: "User Activity Monitoring",
+    description:
+      "Kibana and Elasticsearch audit logging shipped with Filebeat to a monitoring cluster over a remote cluster link, with a Kibana view of who did what.",
+    tags: ["Elasticsearch", "Audit logs", "Security"],
+    image: "/projects/es-uam.webp",
+    alt: "Diagram of user activity monitoring: users and a shielded main cluster send audit logs through Filebeat to a monitoring cluster and a Kibana activity list.",
+    projecUrl: "https://github.com/adekoyadapo/es-uam",
+    links: [
+      { label: "Repository", href: "https://github.com/adekoyadapo/es-uam" },
+    ],
+  },
+  {
+    slug: "es-deployments",
+    title: "Elastic Deployment Blueprints",
+    description:
+      "Terraform configurations that prototype Elastic on AKS, GKE, EKS, Minikube, k3d and Elastic Cloud, with Istio, tiers, snapshots, stack monitoring and cross-cluster search.",
+    tags: ["Terraform", "ECK", "Kubernetes"],
+    image: "/projects/es-deployments.webp",
+    alt: "Diagram of Elastic deployment blueprints: a Terraform hub surrounded by six platform tiles for AKS, GKE, EKS, Minikube, k3d and Elastic Cloud.",
+    projecUrl: "https://github.com/adekoyadapo/es-deployments",
+    links: [
+      { label: "Repository", href: "https://github.com/adekoyadapo/es-deployments" },
+    ],
+  },
+  {
+    slug: "k8s-multitenant-app",
+    title: "Multitenant Kubernetes App",
+    description:
+      "One application deployed for many tenants with Terraform, k3d and Helm, with a namespace per tenant and ingress routing each tenant by domain.",
+    tags: ["Terraform", "Kubernetes", "Helm"],
+    image: "/projects/k8s-multitenant-app.webp",
+    alt: "Diagram of a multitenant Kubernetes app: Terraform builds a k3d cluster with three tenant namespaces, a Helm chip and ingress routing by domain.",
     projecUrl: "https://github.com/adekoyadapo/k8s-multitenant-app",
+    links: [
+      { label: "Repository", href: "https://github.com/adekoyadapo/k8s-multitenant-app" },
+    ],
   },
   {
-    title: "RAG Local Chat Assistant",
+    slug: "rag-assistants",
+    title: "RAG Chat Assistants",
     description:
-      "Simple Chat interface to implement RAG using a local Vectordb, documents and GPT4AllEmbeddings",
-    tags: ["Python", "AI Chatbot", "LLM", "RAG", "Hugginface", "Embeddings", "VectorDB"],
-    imageUrl: llmlocalrag,
+      "Two chat assistants that answer from your own documents: a local one with LangChain, GPT4All embeddings and a local vector database, and a React chat with an AWS Bedrock agent.",
+    tags: ["RAG", "LangChain", "AWS Bedrock"],
+    image: "/projects/rag-assistants.webp",
+    alt: "Diagram of two RAG chat assistants: a local lane with embeddings and a vector database, and an AWS lane with Bedrock and Lambda actions, both ending in a chat window.",
     projecUrl: "https://github.com/adekoyadapo/llm-rag-local",
+    links: [
+      { label: "Local repository", href: "https://github.com/adekoyadapo/llm-rag-local" },
+      { label: "AWS repository", href: "https://github.com/adekoyadapo/react-bedrock-rag-agent" },
+    ],
   },
-    {
-    title: "Arch Chat Bot",
+  {
+    slug: "arch-gpt",
+    title: "Architecture Diagram Generator",
     description:
-      "A Streamlit Chat interface that uses RAG to create architectural diagrams from python diagram module",
-    tags: ["Python", "AI", "RAG", "OpenAI", "Streamlit"],
-    imageUrl: archchat,
-    projecUrl: "https://github.com/adekoyadapo/arch-gpt.git",
-  },
-    {
-    title: "Rag Chat Bot",
-    description:
-      "React Chat interface to implement RAG using personal documents on AWS Bedrock and perform agent based actions",
-    tags: ["React", "AI", "RAG", "AWS Bedrock", "lambda"],
-    imageUrl: ragchatbot,
-    projecUrl: "https://github.com/adekoyadapo/react-bedrock-rag-agent",
-  },
-    {
-    title: "Aspirehub.org",
-    description:
-      "Web development, management and deployment for Aspirehub.org with the creation of google workspace and best practice for cloud and security adoption",
-    tags: ["Webhosting", "Infrastructure Security", "Security+", "Workspace"],
-    imageUrl: aspirehub,
-    projecUrl: "https://aspirehub.org",
+      "A Streamlit app that turns a plain-language cloud architecture description into Python code for the Diagrams library, runs it and renders the diagram.",
+    tags: ["Streamlit", "LLM", "Diagrams"],
+    image: "/projects/arch-gpt.webp",
+    alt: "Diagram of the architecture generator: a prompt window leads to a generated code window and a rendered architecture diagram, with an LLM badge.",
+    projecUrl: "https://github.com/adekoyadapo/arch-gpt",
+    links: [
+      { label: "Repository", href: "https://github.com/adekoyadapo/arch-gpt" },
+    ],
   },
 ] as const;
 
 
 export const badgesData = [
   {
-    name: 'Google',
+    name: 'Google Cloud Professional Cloud Architect',
     imageUrl: pcsp,
     link: 'https://www.credly.com/badges/e9cc1482-4ce4-4612-ae49-57a4274a187f/public_url'
   },
   {
-    name: 'Google',
+    name: 'Google Cloud Professional Cloud DevOps Engineer',
     imageUrl: pcde,
     link: 'https://www.credly.com/badges/4655d6b3-45de-4240-b250-2a5256c57ece/public_url'
   },
   {
-    name: 'Google',
+    name: 'Google Cloud Professional Cloud Network Engineer',
     imageUrl: pcne,
     link: 'https://www.credly.com/badges/2faa9cc1-8f7b-4e79-aaf5-ed1c336dc816/public_url'
   },
   {
-    name: 'AWS',
+    name: 'AWS Certified Solutions Architect Associate',
     imageUrl: aws_csa,
     link: 'https://www.credly.com/badges/0b76c83a-764c-45d7-af6d-fd988a71d75b/public_url'
   },
   {
-    name: 'AWS',
+    name: 'AWS Certified Solutions Architect Professional',
     imageUrl: aws_csp,
     link: 'https://www.credly.com/badges/6c7b373a-99b9-4f03-a5d9-7d0bf7bee7ea/public_url'
   },
   {
-    name: 'AWS',
+    name: 'AWS Certified Developer Associate',
     imageUrl: aws_dva,
     link: 'https://www.credly.com/badges/4715ed76-850e-4888-a10b-7494b0192631/public_url'
   },
   {
-    name: 'AWS',
+    name: 'AWS Certified DevOps Engineer Professional',
     imageUrl: aws_dve,
     link: 'https://www.credly.com/badges/4b23e5a4-5c6f-48f1-bd4f-a2b200b69aeb/public_url'
   },
   {
-    name: 'Cisco',
+    name: 'Cisco CCNP Enterprise',
     imageUrl: ccnpe,
     link: 'https://www.credly.com/badges/76f85025-c770-44ce-b9bf-1da6a88721a4/public_url'
   },
     {
-    name: 'Cisco',
+    name: 'Cisco CCS-Enterprise',
     imageUrl: ccsec,
     link: 'https://www.credly.com/badges/359c27ab-1ffc-49a0-99e4-bc2ebfda2611/public_url'
   },
   {
-    name: 'cka',
+    name: 'Certified Kubernetes Administrator (CKA)',
     imageUrl: cka,
     link: 'https://www.credly.com/badges/d3242df6-9f0c-4d8b-8635-de0f6109c3cf/public_url'
   },
   {
-    name: 'ckad',
+    name: 'Certified Kubernetes Application Developer (CKAD)',
     imageUrl: ckad,
     link: 'https://www.credly.com/badges/8302e9f7-271a-4759-8360-a39d8b591e7f/public_url'
   },
     {
-    name: 'Azure',
+    name: 'Microsoft Azure Administrator Associate',
     imageUrl: mcaa,
     link: 'https://www.credly.com/badges/d9fab1cf-6ed8-4cb4-b17d-c228576a15a4/public_url'
   },
   {
-    name: 'Azure',
+    name: 'Microsoft Azure Solutions Architect Expert',
     imageUrl: mcasa,
     link: 'https://www.credly.com/badges/cc01feb8-cc75-4a1b-b7e9-3de58ae4e5e3/public_url'
   },
   {
-    name: 'Azure',
+    name: 'Microsoft Azure DevOps Engineer Expert',
     imageUrl: mcde,
     link: 'https://www.credly.com/badges/b972e9c9-2692-46a5-8d5e-ea438e83db8e/public_url'
   },
   {
-    name: 'Vmware',
+    name: 'VMware VCP-DCV',
     imageUrl: vcpdc,
     link: 'https://www.credly.com/badges/3ba15641-57ee-4450-8f36-165b15be3b33/public_url'
   },
   {
-    name: 'Vmware',
+    name: 'VMware VCP-NV',
     imageUrl: vcpnv,
     link: 'https://www.credly.com/badges/b0722524-88fb-4609-85d1-10885aed4316/public_url'
   },
   {
-    name: 'Vmware',
-    imageUrl: vcp,
-    link: 'https://www.credly.com/badges/b44d184a-b5fe-42bc-ab76-5fbbfc9ca162/public_url'
-  },
-  {
-    name: 'LPI',
-    imageUrl: lpi,
-    link: 'https://www.credly.com/badges/189800d9-c526-454c-842a-737cbf6241a6/public_url'
-  },
-  {
-    name: 'IBM',
-    imageUrl: ibm,
-    link: 'https://www.credly.com/badges/a7c4be24-c6f8-4b92-98fe-adac902bb53d/public_url'
-  },
-  {
-    name: 'ECA',
+    name: 'Elastic Certified Analyst',
     imageUrl: eca,
     link: 'https://api.accredible.com/v1/frontend/credential_website_embed_image/certificate/112635855'
   },
   {
-    name: 'ECP',
+    name: 'Elastic Certified Observability Professional',
     imageUrl: ecp,
     link: 'https://api.accredible.com/v1/frontend/credential_website_embed_image/certificate/112843115'
   },
   {
-    name: 'EGP',
+    name: 'Elastic Certified GenAI Associate',
     imageUrl: egp,
     link: 'https://api.accredible.com/v1/frontend/credential_website_embed_image/certificate/117018699'
   },
   {
-    name: 'ECS',
+    name: 'Elastic Certified SIEM Analyst',
     imageUrl: ecs,
     link: 'https://api.accredible.com/v1/frontend/credential_website_embed_image/certificate/173915287'
   },
   {
-    name: 'ECE',
+    name: 'Elastic Certified Engineer',
     imageUrl: ece,
     link: 'https://api.accredible.com/v1/frontend/credential_website_embed_image/certificate/157686572'
   },

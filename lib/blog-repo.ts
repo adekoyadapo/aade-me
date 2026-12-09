@@ -60,9 +60,21 @@ export async function getAllPosts(): Promise<BlogPost[]> {
     const raw = await fs.readFile(full, "utf8");
     const { data, content } = matter(raw);
 
-    const slug = (data.slug as string) || file.replace(/\.(md|mdx)$/i, "");
+    const slug: unknown = data.slug == null || data.slug === "" ? file.replace(/\.(md|mdx)$/i, "") : data.slug;
+    // The slug goes into URLs, the sitemap and the RSS feed: refuse anything outside a conservative charset.
+    if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
+      console.warn(`[blog] skipping ${file}: unsafe slug`);
+      continue;
+    }
     const title = (data.title as string) || slug;
     const date = (data.date as string) || new Date().toISOString().slice(0, 10);
+    const rawUpdated: unknown = data.updated;
+    const updated =
+      rawUpdated instanceof Date
+        ? rawUpdated.toISOString().slice(0, 10)
+        : typeof rawUpdated === "string" && rawUpdated
+          ? rawUpdated
+          : undefined;
     const tags = (data.tags as string[]) || [];
     const author = (data.author as string) || "Ade A.";
     const imageUrl = (data.imageUrl as string) || "/blog/placeholder.jpg";
@@ -75,6 +87,7 @@ export async function getAllPosts(): Promise<BlogPost[]> {
       title,
       excerpt,
       date,
+      updated,
       readTime,
       tags,
       content,

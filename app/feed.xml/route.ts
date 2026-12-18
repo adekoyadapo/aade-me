@@ -12,8 +12,8 @@ export async function GET() {
     .map(
       (p) => `    <item>
       <title>${esc(p.title)}</title>
-      <link>${base}/blog/${p.slug}</link>
-      <guid isPermaLink="true">${base}/blog/${p.slug}</guid>
+      <link>${base}/blog/${esc(p.slug)}</link>
+      <guid isPermaLink="true">${base}/blog/${esc(p.slug)}</guid>
       <pubDate>${new Date(p.date).toUTCString()}</pubDate>
       <description>${esc(p.excerpt)}</description>
 ${p.tags.map((t) => `      <category>${esc(t)}</category>`).join("\n")}

@@ -27,6 +27,8 @@ yarn-error.log*
 # local env files
 .env
 .env*.local
+.env.*
+!.env.example
 
 # vercel
 .vercel
@@ -44,7 +46,16 @@ skills-lock.json
 
 # Local lab / reference repos (not part of the site)
 /es-ldap-eck-deployment/
+/demo/
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Screen recordings from review sessions
+/recordings/
+
+# Local revamp working files (notes, helper scripts, generated agent file)
+/plans/
+/scripts/
+/AGENTS.md

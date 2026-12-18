@@ -1,0 +1,57 @@
+<svg viewBox="0 0 960 986" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="wn96-t wn96-d">
+<title id="wn96-t">Elasticsearch 9.6 release map</title>
+<desc id="wn96-d">Six cards. Search and ES|QL: FIELD_EXTRACT, LIMIT BY and HIGHLIGHT generally available; DEDUP, DENSE_VECTOR command and Data Federation technical preview. Vector and Inference: bbq_disk auto-calibration generally available; dense_vector query; document_extraction inference task. Observability: metric exemplars; Nightshift on Serverless technical preview; Adaptive Tail Sampling; Kafka output OAuth2. Security: AlertZero and Security workflow triggers technical preview; Attacks API; MITRE ATLAS 2026.09. Platform: Universal Alerting generally available; Agent Builder connectors and Elastic CLI technical preview. ECK and clients: ECK 3.6.0 PKI authentication, Kibana background task isolation, OCI Helm charts, Java client faster bulk. Chips with no tag have no status stated in the post.</desc>
+<style>
+.wn96-f{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wn96-panel{fill:#f1f5f9;stroke:#cbd5e1}
+.wn96-chip{fill:#fff;stroke:#cbd5e1}
+.wn96-h{fill:#0f172a;font-size:22px;font-weight:700}
+.wn96-ttl{fill:#0f172a;font-size:28px;font-weight:700}
+.wn96-n{fill:#0f172a;font-size:19px;font-weight:600}
+.wn96-m{fill:#475569;font-size:18px}
+.wn96-ga{fill:#047857}.wn96-gat{fill:#fff;font-size:18px;font-weight:700}
+.wn96-tp{fill:none;stroke:#b45309;stroke-width:2;stroke-dasharray:5 3}.wn96-tpt{fill:#92400e;font-size:18px;font-weight:700}
+.wn96-card,.wn96-c{animation:wn96-in .45s ease-out both}
+.wn96-c{animation-name:wn96-chip;animation-duration:.4s}
+@keyframes wn96-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes wn96-chip{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@media (prefers-color-scheme:dark){
+.wn96-panel{fill:#1e293b;stroke:#334155}.wn96-chip{fill:#0f172a;stroke:#475569}
+.wn96-h,.wn96-ttl,.wn96-n{fill:#e2e8f0}.wn96-m{fill:#94a3b8}
+.wn96-ga{fill:#34d399}.wn96-gat{fill:#022c22}.wn96-tp{stroke:#fbbf24}.wn96-tpt{fill:#fcd34d}}
+@media (prefers-reduced-motion:reduce){.wn96-card,.wn96-c{animation:none!important;opacity:1!important;transform:none!important}}
+</style>
+<g class="wn96-f">
+<rect class="wn96-panel" x="12" y="12" width="936" height="56" rx="10"/><text class="wn96-ttl" x="32" y="49">Elasticsearch 9.6 release map</text><text class="wn96-m" x="928" y="48" text-anchor="end">Tags match the post&#8217;s status table</text>
+<g class="wn96-card" style="animation-delay:0.00s"><rect class="wn96-panel" x="12" y="80" width="304" height="414" rx="12"/><text class="wn96-h" x="28" y="116">Search and ES|QL</text></g>
+<g class="wn96-c" style="animation-delay:0.50s"><rect class="wn96-chip" x="24" y="132" width="280" height="44" rx="8"/><text class="wn96-n" x="38" y="161">FIELD_EXTRACT</text><rect class="wn96-ga" x="246" y="140" width="48" height="28" rx="14"/><text class="wn96-gat" x="270" y="160" text-anchor="middle">GA</text></g>
+<g class="wn96-c" style="animation-delay:0.57s"><rect class="wn96-chip" x="24" y="186" width="280" height="74" rx="8"/><text class="wn96-n" x="38" y="215">LIMIT BY, HIGHLIGHT</text><rect class="wn96-ga" x="38" y="224" width="48" height="28" rx="14"/><text class="wn96-gat" x="62" y="244" text-anchor="middle">GA</text></g>
+<g class="wn96-c" style="animation-delay:0.65s"><rect class="wn96-chip" x="24" y="270" width="280" height="44" rx="8"/><text class="wn96-n" x="38" y="299">DEDUP</text><rect class="wn96-tp" x="154" y="278" width="140" height="28" rx="14"/><text class="wn96-tpt" x="224" y="298" text-anchor="middle">Tech preview</text></g>
+<g class="wn96-c" style="animation-delay:0.72s"><rect class="wn96-chip" x="24" y="324" width="280" height="74" rx="8"/><text class="wn96-n" x="38" y="353">DENSE_VECTOR command</text><rect class="wn96-tp" x="38" y="362" width="140" height="28" rx="14"/><text class="wn96-tpt" x="108" y="382" text-anchor="middle">Tech preview</text></g>
+<g class="wn96-c" style="animation-delay:0.80s"><rect class="wn96-chip" x="24" y="408" width="280" height="74" rx="8"/><text class="wn96-n" x="38" y="437">Data Federation</text><rect class="wn96-tp" x="38" y="446" width="140" height="28" rx="14"/><text class="wn96-tpt" x="108" y="466" text-anchor="middle">Tech preview</text></g>
+<g class="wn96-card" style="animation-delay:0.06s"><rect class="wn96-panel" x="328" y="80" width="304" height="414" rx="12"/><text class="wn96-h" x="344" y="116">Vector and Inference</text></g>
+<g class="wn96-c" style="animation-delay:0.88s"><rect class="wn96-chip" x="340" y="132" width="280" height="70" rx="8"/><text class="wn96-n" x="354" y="161">bbq_disk</text><text class="wn96-n" x="354" y="187">auto-calibration</text><rect class="wn96-ga" x="562" y="140" width="48" height="28" rx="14"/><text class="wn96-gat" x="586" y="160" text-anchor="middle">GA</text></g>
+<g class="wn96-c" style="animation-delay:0.95s"><rect class="wn96-chip" x="340" y="212" width="280" height="44" rx="8"/><text class="wn96-n" x="354" y="241">dense_vector query</text></g>
+<g class="wn96-c" style="animation-delay:1.02s"><rect class="wn96-chip" x="340" y="266" width="280" height="70" rx="8"/><text class="wn96-n" x="354" y="295">document_extraction</text><text class="wn96-n" x="354" y="321">inference task</text></g>
+<g class="wn96-card" style="animation-delay:0.12s"><rect class="wn96-panel" x="644" y="80" width="304" height="414" rx="12"/><text class="wn96-h" x="660" y="116">Observability</text></g>
+<g class="wn96-c" style="animation-delay:1.10s"><rect class="wn96-chip" x="656" y="132" width="280" height="44" rx="8"/><text class="wn96-n" x="670" y="161">Metric exemplars</text></g>
+<g class="wn96-c" style="animation-delay:1.17s"><rect class="wn96-chip" x="656" y="186" width="280" height="100" rx="8"/><text class="wn96-n" x="670" y="215">Nightshift</text><text class="wn96-n" x="670" y="241">(Serverless)</text><rect class="wn96-tp" x="670" y="250" width="140" height="28" rx="14"/><text class="wn96-tpt" x="740" y="270" text-anchor="middle">Tech preview</text></g>
+<g class="wn96-c" style="animation-delay:1.25s"><rect class="wn96-chip" x="656" y="296" width="280" height="44" rx="8"/><text class="wn96-n" x="670" y="325">Adaptive Tail Sampling</text></g>
+<g class="wn96-c" style="animation-delay:1.32s"><rect class="wn96-chip" x="656" y="350" width="280" height="44" rx="8"/><text class="wn96-n" x="670" y="379">Kafka output OAuth2</text></g>
+<g class="wn96-card" style="animation-delay:0.18s"><rect class="wn96-panel" x="12" y="506" width="304" height="356" rx="12"/><text class="wn96-h" x="28" y="542">Security</text></g>
+<g class="wn96-c" style="animation-delay:1.40s"><rect class="wn96-chip" x="24" y="558" width="280" height="74" rx="8"/><text class="wn96-n" x="38" y="587">AlertZero</text><rect class="wn96-tp" x="38" y="596" width="140" height="28" rx="14"/><text class="wn96-tpt" x="108" y="616" text-anchor="middle">Tech preview</text></g>
+<g class="wn96-c" style="animation-delay:1.48s"><rect class="wn96-chip" x="24" y="642" width="280" height="100" rx="8"/><text class="wn96-n" x="38" y="671">Security workflow</text><text class="wn96-n" x="38" y="697">triggers</text><rect class="wn96-tp" x="38" y="706" width="140" height="28" rx="14"/><text class="wn96-tpt" x="108" y="726" text-anchor="middle">Tech preview</text></g>
+<g class="wn96-c" style="animation-delay:1.55s"><rect class="wn96-chip" x="24" y="752" width="280" height="44" rx="8"/><text class="wn96-n" x="38" y="781">Attacks API</text></g>
+<g class="wn96-c" style="animation-delay:1.62s"><rect class="wn96-chip" x="24" y="806" width="280" height="44" rx="8"/><text class="wn96-n" x="38" y="835">MITRE ATLAS 2026.09</text></g>
+<g class="wn96-card" style="animation-delay:0.24s"><rect class="wn96-panel" x="328" y="506" width="304" height="356" rx="12"/><text class="wn96-h" x="344" y="542">Platform</text></g>
+<g class="wn96-c" style="animation-delay:1.70s"><rect class="wn96-chip" x="340" y="558" width="280" height="74" rx="8"/><text class="wn96-n" x="354" y="587">Universal Alerting</text><rect class="wn96-ga" x="354" y="596" width="48" height="28" rx="14"/><text class="wn96-gat" x="378" y="616" text-anchor="middle">GA</text></g>
+<g class="wn96-c" style="animation-delay:1.77s"><rect class="wn96-chip" x="340" y="642" width="280" height="100" rx="8"/><text class="wn96-n" x="354" y="671">Agent Builder</text><text class="wn96-n" x="354" y="697">connectors</text><rect class="wn96-tp" x="354" y="706" width="140" height="28" rx="14"/><text class="wn96-tpt" x="424" y="726" text-anchor="middle">Tech preview</text></g>
+<g class="wn96-c" style="animation-delay:1.85s"><rect class="wn96-chip" x="340" y="752" width="280" height="74" rx="8"/><text class="wn96-n" x="354" y="781">Elastic CLI</text><rect class="wn96-tp" x="354" y="790" width="140" height="28" rx="14"/><text class="wn96-tpt" x="424" y="810" text-anchor="middle">Tech preview</text></g>
+<g class="wn96-card" style="animation-delay:0.30s"><rect class="wn96-panel" x="644" y="506" width="304" height="356" rx="12"/><text class="wn96-h" x="660" y="542">ECK and clients</text></g>
+<g class="wn96-c" style="animation-delay:1.93s"><rect class="wn96-chip" x="656" y="558" width="280" height="70" rx="8"/><text class="wn96-n" x="670" y="587">ECK 3.6.0 PKI</text><text class="wn96-n" x="670" y="613">authentication</text></g>
+<g class="wn96-c" style="animation-delay:2.00s"><rect class="wn96-chip" x="656" y="638" width="280" height="70" rx="8"/><text class="wn96-n" x="670" y="667">Kibana background</text><text class="wn96-n" x="670" y="693">task isolation</text></g>
+<g class="wn96-c" style="animation-delay:2.08s"><rect class="wn96-chip" x="656" y="718" width="280" height="44" rx="8"/><text class="wn96-n" x="670" y="747">OCI Helm charts</text></g>
+<g class="wn96-c" style="animation-delay:2.15s"><rect class="wn96-chip" x="656" y="772" width="280" height="70" rx="8"/><text class="wn96-n" x="670" y="801">Java client</text><text class="wn96-n" x="670" y="827">faster bulk</text></g>
+<g class="wn96-card" style="animation-delay:.9s"><rect class="wn96-panel" x="12" y="874" width="936" height="100" rx="10"/><rect class="wn96-ga" x="32" y="888" width="48" height="28" rx="14"/><text class="wn96-gat" x="56" y="908" text-anchor="middle">GA</text><text class="wn96-m" x="92" y="908">Generally available</text><rect class="wn96-tp" x="340" y="888" width="140" height="28" rx="14"/><text class="wn96-tpt" x="410" y="908" text-anchor="middle">Tech preview</text><text class="wn96-m" x="494" y="908">Technical preview (dashed outline)</text><text class="wn96-m" x="32" y="950">No tag: the post states no status. Tags match its GA vs Technical Preview table and section text.</text></g>
+</g>
+</svg>

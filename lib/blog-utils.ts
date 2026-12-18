@@ -47,11 +47,14 @@ export function extractAllTags(posts: readonly BlogPost[]): string[] {
  * Format date for display
  */
 export function formatDate(dateString: string): string {
+  // Date-only strings (YYYY-MM-DD) parse as UTC midnight, so format in UTC too.
+  // Without timeZone the visitor's zone shifts the day (US visitors saw the day before).
   const date = new Date(dateString);
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
+    timeZone: 'UTC'
   });
 }
 

@@ -9,14 +9,14 @@ imageUrl: "/blog/docker-microvm-sandbox-elasticsearch-agents/hero.webp"
 imageAlt: "Hand-drawn diagram: an sbx micro-VM running Claude Code, a network policy gate set to deny all, and an Elastic Agent Builder box listing agent, skills and tools"
 ---
 
-A Docker micro-VM is a disposable place to validate an Elasticsearch agent workflow before it reaches a production cluster. Each sandbox has its own kernel and Docker Engine, a host proxy restricts which hosts it can reach, and a scoped API key limits what the agent can do once it gets there. This post covers the architecture, a working setup against Elastic Agent Builder, the boundary checks that were run, and the limits found. The workflow ran. The key sits inside the VM, and the key's tool scope is wider than the prompt.
+A Docker micro-VM is a disposable place to validate an Elasticsearch agent workflow before it reaches a production cluster. Each sandbox has its own kernel and Docker Engine, a host proxy restricts which hosts it can reach, and a scoped API key limits what the agent can do once it gets there. The workflow ran against Elastic Agent Builder. Two findings limit it: the API key sits inside the VM, and the key exposes more tools than the prompt asks for.
 
 > **Key Takeaways**
 > - Each sandbox gets a dedicated micro-VM with its own kernel and a private Docker Engine, so a runaway agent meets a VM boundary ([Docker](https://www.docker.com/blog/why-microvms-the-architecture-behind-docker-sandboxes/)).
 > - In the test, Claude Code inside the VM used a read-only key to find `RestBulkAction.java` through the Elastic Agent Builder MCP server. One write call returned 403, and three other hosts returned 403 from the proxy.
 > - In sbx 0.55.0, `sbx secret` offers named services such as `anthropic` and `github`, not Elastic. The Elastic key sat in the VM as a plain file. Docker warns that a token in a mounted file "may still be visible" ([Docker](https://www.docker.com/blog/prove-your-ai-agent-guardrails-work)).
 > - Update to sbx 0.55.0 or later. CVE-2026-136998 let an updated third-party kit reuse an earlier approval and redirect where proxy-held credentials went ([Endor Labs](https://www.endorlabs.com/learn/cve-2026-136998-docker-sandboxes)).
-> - On the test project, a read-only Agent Builder key listed 106 MCP tools. Two were called. Scope the key, not the prompt.
+> - On the test project, a read-only Agent Builder key listed 106 MCP tools. Two were called. Limit the key's privileges, because the prompt does not constrain them.
 
 ## How Does a Docker micro-VM Sandbox Work?
 
@@ -30,13 +30,13 @@ Two paths cross the boundary. A proxy on the host checks outgoing connections ag
 
 ## Where Does a Micro-VM Earn Its Place?
 
-A micro-VM earns its place when an agent runs code that the operator did not write, or runs without supervision.
+A micro-VM pays off when an agent runs code the operator did not write, or runs unattended.
 
-**Untrusted code and dependencies.** An agent that installs packages and runs build scripts executes install hooks and build steps from third parties. The VM keeps those off the host, and the private Docker Engine lets the agent build containers without touching the host's engine.
+Untrusted code and dependencies: an agent that installs packages and runs build scripts executes install hooks and build steps from third parties. The VM keeps those off the host, and the private Docker Engine lets the agent build containers without touching the host's engine.
 
-**Unattended agent runs.** [Docker's architecture post](https://www.docker.com/blog/why-microvms-the-architecture-behind-docker-sandboxes/) says agents should run autonomously, with guardrails. The guardrail is the network policy, so it protects only as far as the allow-list is tight.
+Unattended runs: [Docker's architecture post](https://www.docker.com/blog/why-microvms-the-architecture-behind-docker-sandboxes/) says agents should run autonomously, with guardrails. The guardrail is the network policy, so it protects only as far as the allow-list is tight.
 
-**Scheduled tasks.** Docker's cloud sandboxes can run an agent on a schedule, creating a fresh sandbox for each run ([Docker docs](https://docs.docker.com/ai/sandboxes/cloud/schedules)). This post does not cover that mode.
+Scheduled tasks: Docker's cloud sandboxes can run an agent on a schedule, creating a fresh sandbox for each run ([Docker docs](https://docs.docker.com/ai/sandboxes/cloud/schedules)). This post does not cover that mode.
 
 A fourth use is validating an agent workflow against an Elasticsearch deployment, without giving the agent a developer's own credentials or open internet access.
 
@@ -123,7 +123,7 @@ TASK='List the indexed repositories, then find the REST handler for the bulk API
 sbx exec es-lab sh -c "cd '$PWD/workspace' && set -a && . ./.env && set +a && claude -p '$TASK' --mcp-config .mcp.json --allowedTools '$ALLOWED_TOOLS' --max-turns 8 < /dev/null"
 ```
 
-The agent returned `RestBulkAction.java` in the Elasticsearch repository and skipped test-file hits. That validates the workflow. It does not validate the boundary.
+The agent returned `RestBulkAction.java` in the Elasticsearch repository and skipped test-file hits. That validates the workflow, but it says nothing about the boundary.
 
 ## What Did the Boundary Checks Show?
 
@@ -142,19 +142,19 @@ The write 403 is consistent with the key lacking write privileges. No write-capa
 
 ## What Are the Limits and Gotchas?
 
-**The key is not protected.** In sbx 0.55.0, `sbx secret set --help` lists named services: `anthropic`, `copilot`, `cursor`, `devin`, `droid`, `github`, `google`, `groq`, `mistral`, `nebius`, `openai`, `openrouter` and `xai`. Elastic is not on the list. Docker says a token in an environment variable or mounted file "may still be visible inside the sandbox" ([Docker](https://www.docker.com/blog/prove-your-ai-agent-guardrails-work)). Anything the agent runs can read the key. The mitigation in this setup is a one-day, read-only, index-scoped key.
+The key is not protected. In sbx 0.55.0, `sbx secret set --help` lists named services: `anthropic`, `copilot`, `cursor`, `devin`, `droid`, `github`, `google`, `groq`, `mistral`, `nebius`, `openai`, `openrouter` and `xai`. Elastic is not on the list. Docker says a token in an environment variable or mounted file "may still be visible inside the sandbox" ([Docker](https://www.docker.com/blog/prove-your-ai-agent-guardrails-work)). Anything the agent runs can read the key. The mitigation in this setup is a one-day, read-only, index-scoped key.
 
-**Update before trusting it.** Endor Labs rates CVE-2026-136998 High (CVSS 3.1 score 8.2) and Medium on CVSS 4.0 (6.9), while Tenable lists a CVSS 4.0 score of 5.6, also Medium. It was introduced in v0.43.0 and fixed in v0.55.0, released on November 30, 2026 ([Endor Labs](https://www.endorlabs.com/learn/cve-2026-136998-docker-sandboxes), [Tenable](https://www.tenable.com/cve/CVE-2026-136998)). Endor reports that approval given to one version of a kit carried over to later versions. Raw keys never entered the guest, and the VM boundary held, but a kit could still decide where the host sent a credential. Run `sbx version` and read every kit before approving it.
+Update before trusting it. Endor Labs rates CVE-2026-136998 High (CVSS 3.1 score 8.2) and Medium on CVSS 4.0 (6.9), while Tenable lists a CVSS 4.0 score of 5.6, also Medium. It was introduced in v0.43.0 and fixed in v0.55.0, released on November 30, 2026 ([Endor Labs](https://www.endorlabs.com/learn/cve-2026-136998-docker-sandboxes), [Tenable](https://www.tenable.com/cve/CVE-2026-136998)). Endor reports that approval given to one version of a kit carried over to later versions. Raw keys never entered the guest, and the VM boundary held, but a kit could still decide where the host sent a credential. Run `sbx version` and read every kit before approving it.
 
-**The tool list is wider than the prompt.** The read-only key listed 106 MCP tools on the test project. Two were called, and `--allowedTools` limited what Claude could call. Whether the other 104 would run under this key was not tested. Treat the allow-list as a second layer, and trim the key's privileges.
+The tool list is wider than the prompt. The read-only key listed 106 MCP tools on the test project. Two were called, and `--allowedTools` limited what Claude could call. Whether the other 104 would run under this key was not tested. Treat the allow-list as a second layer, and trim the key's privileges.
 
-**`sbx policy check` misleads.** It evaluates the global context. It reported "deny" for the Kibana host that the sandbox was reaching. Use a real request.
+`sbx policy check` misleads. It evaluates the global context. It reported "deny" for the Kibana host that the sandbox was reaching. Use a real request.
 
-**Mounts are real files.** A writable mount shares host files, and changes and deletions inside it affect the host ([Docker](https://www.docker.com/blog/prove-your-ai-agent-guardrails-work)). Mount only the folder the task needs. The same least-privilege approach applies to any [distributed system](/blog/distributed-computing-fundamentals): contain the failure before scaling it.
+Mounts are real files. A writable mount shares host files, and changes and deletions inside it affect the host ([Docker](https://www.docker.com/blog/prove-your-ai-agent-guardrails-work)). Mount only the folder the task needs. Limiting the blast radius is the same principle as failure isolation in [distributed systems](/blog/distributed-computing-fundamentals).
 
-**Policy has edge cases.** The `sbx policy` help in 0.55.0 lists three ways a denied host can still be reached when it shares an address with an allowed host. The proxy does not check the Host header inside a connection it does not decrypt. On cleartext HTTP through a CONNECT tunnel, only the first request on each connection has its Host checked. A connection that names no host is allowed if any hostname the sandbox resolved to that address is allowed.
+Policy has edge cases. The `sbx policy` help in 0.55.0 lists three ways a denied host can still be reached when it shares an address with an allowed host. The proxy does not check the Host header inside a connection it does not decrypt. On cleartext HTTP through a CONNECT tunnel, only the first request on each connection has its Host checked. A connection that names no host is allowed if any hostname the sandbox resolved to that address is allowed.
 
-**An allowed endpoint may still leak.** A read-only key stops writes to Elasticsearch, but an agent can still send what it reads to any allowed host. This was not tested. Keep the allow-list short.
+An allowed endpoint may still leak. A read-only key stops writes to Elasticsearch, but an agent can still send what it reads to any allowed host. This was not tested. Keep the allow-list short.
 
 ## FAQ
 

@@ -19,7 +19,7 @@ A bulk write path can keep its flow (validate, build ops, group, post, shard wri
 > - Updating existing documents through scripts ran at 49,364 docs/s in Go. Creating new documents ran at 83,708. A test that only creates documents hides that cost.
 > - `external_gte` is "meant for special use cases" and can lose data if misused, per the Index API docs. Plain `external` rejects equal versions and may suit you better.
 > - With the client on a laptop and the cluster hosted (four languages, three runs), versioned `index` raised throughput 1.06× to 1.44× at the baseline shape, while the tuned shape fell to about a fifth to a third of baseline throughput. Request shape depends on latency; the versioned-op gain held.
-- Judge bulk changes by per-op latency and docs per second. Request p50 shrinks whenever requests shrink ([Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)).
+> - Judge bulk changes by per-op latency and docs per second. Request p50 shrinks whenever requests shrink ([Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)).
 
 ---
 
@@ -54,7 +54,7 @@ for _, o := range ops {
     }
 }</div></div></figure>
 
-The first edit adds a loop and a chunk size. The ops are identical. The second edit swaps the op itself. A scripted `update` makes the primary shard load the existing document, run the script, and index the result ([Update API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-update)). A versioned `index` skips the load and the script.
+The first edit adds a loop and a chunk size, and the ops stay identical. The second swaps the op itself. A scripted `update` makes the primary shard load the existing document, run the script, and index the result ([Update API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-update)). A versioned `index` skips the load and the script.
 
 **A replace-if-newer script** is an update script that overwrites the stored document unless the stored timestamp is newer than the incoming one. **External versioning** lets the caller supply the document version instead of letting Elasticsearch count it ([Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)). Here is the replace-if-newer op as the lab sends it:
 
@@ -74,7 +74,7 @@ The two ops differ on stale writes. The script skips one silently with a `noop`.
 
 ### What Is a Versioned Index Op?
 
-It is an ordinary `index` op with two extra parameters, `version` and `version_type`. It is not a different kind of index, and it needs no mapping change. Every document has a version number. By default Elasticsearch counts it, starting at 1 and incrementing on each update. With external versioning the client supplies the number, for example a timestamp or a sequence from its source database. The value must be a non-negative long.
+It is an ordinary `index` op with two extra parameters, `version` and `version_type`. It needs no mapping change. Every document has a version number. By default Elasticsearch counts it, starting at 1 and incrementing on each update. With external versioning the client supplies the number, for example a timestamp or a sequence from its source database. The value must be a non-negative long.
 
 Elasticsearch then compares the supplied number with the stored one, with no script and no read of the old source on your side:
 
@@ -161,22 +161,22 @@ The tuned shape (two writers, 500-op requests) ran at roughly a fifth to a third
 
 ## What Should You Change First?
 
-1. **Measure per-op latency and docs per second.** Request p50 improves whenever requests shrink, regardless of how much work each document costs.
-2. **Test against existing documents and hot keys.** Creating new documents is 70% faster than overwriting through scripts in this lab, and conflicts never appear without shared IDs.
-3. **Convert replace-if-newer scripts first.** If the application holds the full document and a monotonic version, a versioned `index` does the same job. Pick `external` or `external_gte` on purpose.
-4. **Leave merge scripts alone.** A bucket merge needs the stored document. Tune its request shape instead.
-5. **Test request shape from where your client runs.** Smaller, per-index requests cut p99 on a local node and lost no throughput, but they increased exhausted conflicts on hot keys. Over the internet to a hosted cluster they cut throughput to between a fifth and a third, because two writers could not cover the round trips.
+1. Measure per-op latency and docs per second. Request p50 improves whenever requests shrink, regardless of how much work each document costs.
+2. Test against existing documents and hot keys. Creating new documents is 70% faster than overwriting through scripts in this lab, and conflicts never appear without shared IDs.
+3. Convert replace-if-newer scripts first. If the application holds the full document and a monotonic version, a versioned `index` does the same job. Pick `external` or `external_gte` on purpose.
+4. Leave merge scripts alone. A bucket merge needs the stored document. Tune its request shape instead.
+5. Test request shape from where your client runs. Smaller, per-index requests cut p99 on a local node with no throughput change beyond noise, but they increased exhausted conflicts on hot keys. Over the internet to a hosted cluster they cut throughput to between a fifth and a third, because two writers could not cover the round trips.
 
-Related write-path context lives in [Getting data into Elasticsearch](/blog/getting-data-into-elasticsearch). To see what a busy cluster reports, read [Elasticsearch stack monitoring](/blog/elasticsearch-stack-monitoring) and [shards, segments and fragmentation](/blog/elasticsearch-shards-segments-fragmentation).
+For the ingest options upstream of bulk requests, see [Getting data into Elasticsearch](/blog/getting-data-into-elasticsearch). For what a busy cluster reports, see [Elasticsearch stack monitoring](/blog/elasticsearch-stack-monitoring) and [shards, segments and fragmentation](/blog/elasticsearch-shards-segments-fragmentation).
 
 ## What Does This Test Not Prove?
 
-- **Inferred scripts.** The scripts are my reconstruction, stated above. The conversion applies only if your scripts reduce to replace-if-newer.
-- **One local node for most numbers.** 1.5 CPUs, one shard per index, no replicas. The hosted run shows multi-node and network effects change the ratios.
-- **Quiet conditions.** No HTTP 429 and no write rejections in any run. This lab never reached the saturation regime.
-- **Small samples.** Three runs per cell in the grid and in the cross-language table. The existing-document path has a slow mode I could not explain.
-- **Raw HTTP clients.** I used NDJSON over plain HTTP in every language. Official bulk helpers add batching and retry logic of their own.
-- **Two latency points.** The remote run uses three runs per cell, one client location, and Elasticsearch 9.5.7 against 9.1.5 locally. A same-region client was not tested.
+- Inferred scripts. The scripts are my reconstruction, stated above. The conversion applies only if your scripts reduce to replace-if-newer.
+- One local node for most numbers. 1.5 CPUs, one shard per index, no replicas. The hosted run shows multi-node and network effects change the ratios.
+- Quiet conditions. No HTTP 429 and no write rejections in any run. This lab never reached the saturation regime.
+- Small samples. Three runs per cell in the grid and in the cross-language table. The existing-document path has a slow mode I could not explain.
+- Raw HTTP clients. I used NDJSON over plain HTTP in every language. Official bulk helpers add batching and retry logic of their own.
+- Two latency points. The remote run uses three runs per cell, one client location, and Elasticsearch 9.5.7 against 9.1.5 locally. A same-region client was not tested.
 
 > **Citation capsule:** On single-node Elasticsearch 9.1.5 (1.5 CPUs, 1 GB heap) with a 14-index mix of 70% scripted updates and 30% plain or versioned index ops, tuning the bulk request shape (split by index, 500 ops, 2 writers) halved per-op latency in Go, Python, Node and Java and cut Go p99 from 254 ms to 54 ms, while Go throughput on existing documents stayed flat (46,182 vs 49,364 docs/s, median of 10 runs). Converting inferred replace-if-newer scripts to `index` with `external_gte` versioning raised Go throughput to 70,918 docs/s (1.44×) and raised hot-key throughput 1.29-1.53× in all four languages. The Index API docs describe `external_gte` as meant for special use cases. Sources: lab measurements 2026-12-06; [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk); [Update API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-update); [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index).
 
